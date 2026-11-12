@@ -1,6 +1,6 @@
 # Current State
 
-Snapshot: **v1.1.0 published** on npm (`latest`) and GitHub tag/release `v1.1.0`, 767 tests, first-run E2E, import/doctor and legacy upgrade/rollback verified; public release pending final gate.
+Snapshot: **v1.1.0 published** on npm (`latest`) and GitHub tag/release `v1.1.0`, 769 tests, first-run E2E, import/doctor and legacy upgrade/rollback verified; public release complete.
 
 ## Capabilities
 
@@ -36,8 +36,8 @@ controlled Tutor → Scene Candidate → local review → attach bridge.
 
 ## Branches
 
-Runtime: `feat/v0.11.0-generative-teaching`.
-Skill: `feat/dsh-lesson-block-contract` (unchanged in v0.10/v0.11 unless noted).
+Runtime: `main` (v1.1.0 release baseline).
+Skill: `main` (v1.1.0 compatible).
 
 ## v1.1 multimodal status
 
