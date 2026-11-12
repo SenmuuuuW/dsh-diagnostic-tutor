@@ -99,10 +99,69 @@ const CSS = `/* The tokens are declared on every root the plugin renders: the pa
 
   --dt-radius: 10px;
 
+  /* v1.2 Extended Design Tokens */
+  /* Typography Scale */
+  --dt-text-xs: 11px;
+  --dt-text-sm: 12px;
+  --dt-text-base: 13px;
+  --dt-text-md: 14px;
+  --dt-text-lg: 16px;
+  --dt-text-xl: 18px;
+  --dt-text-2xl: 22px;
+  --dt-text-3xl: 28px;
+
+  /* Line Heights */
+  --dt-leading-tight: 1.3;
+  --dt-leading-snug: 1.4;
+  --dt-leading-normal: 1.6;
+  --dt-leading-relaxed: 1.7;
+
+  /* Font Weights */
+  --dt-weight-normal: 400;
+  --dt-weight-medium: 550;
+  --dt-weight-semibold: 600;
+  --dt-weight-bold: 650;
+
+  /* Spacing Scale (4px grid) */
+  --dt-space-1: 4px;
+  --dt-space-2: 8px;
+  --dt-space-3: 12px;
+  --dt-space-4: 16px;
+  --dt-space-5: 20px;
+  --dt-space-6: 24px;
+  --dt-space-7: 28px;
+  --dt-space-8: 32px;
+  --dt-space-10: 40px;
+  --dt-space-12: 48px;
+  --dt-space-16: 64px;
+
+  /* Additional Color Tokens */
+  --dt-text-light: color-mix(in srgb, var(--dt-text) 70%, transparent);
+  --dt-surface-raised: var(--dt-bg);
+  --dt-focus-ring: var(--dt-brand);
+  --dt-hover-bg: color-mix(in srgb, var(--dt-brand) 6%, var(--dt-bg));
+
+  /* Border Radius Scale */
+  --dt-radius-sm: 6px;
+  --dt-radius-lg: 12px;
+  --dt-radius-xl: 16px;
+  --dt-radius-full: 9999px;
+
+  /* Shadows */
+  --dt-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --dt-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  --dt-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
+  --dt-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
+
+  /* Transitions */
+  --dt-transition-fast: 100ms ease;
+  --dt-transition: 150ms ease;
+  --dt-transition-slow: 250ms ease;
+
   background: var(--dt-bg);
   color: var(--dt-text);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: var(--dt-text-base);
+  line-height: var(--dt-leading-normal);
   text-align: left;
 }
 
