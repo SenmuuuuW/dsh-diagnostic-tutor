@@ -209,7 +209,7 @@ export function StudySessionV2({
       : undefined
 
   const isLastBlock = step === blocks.length - 1
-  const needsAnswer = isInteractive(current) && !recorded.has(current.id)
+  const needsAnswer = current !== undefined && isInteractive(current) && !recorded.has(current.id)
 
   return (
     <div className="dtx-study-v2" data-fullscreen={fullscreen}>
