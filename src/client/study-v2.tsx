@@ -266,11 +266,11 @@ export function StudySessionV2({
             <h1>{title}</h1>
           </div>
 
-          {current !== undefined && (
+          {current !== undefined ? (
             <div className="dtx-study-v2-block">
               <LessonBody blocks={[current] as readonly StoredBlock[]} interaction={blockInteraction} />
             </div>
-          )}
+          ) : null}
 
           {finished && isLastBlock && (
             <div className="dtx-study-v2-complete">
