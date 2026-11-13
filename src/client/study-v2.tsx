@@ -242,8 +242,8 @@ export function StudySessionV2({
             </button>
           )}
           {onOpenChat && (
-            <button type="button" className="dtx-study-v2-icon-btn" onClick={onOpenChat} aria-label={text.studyAskTutor}>
-              <Icon name="message-circle" size={16} />
+            <button type="button" className="dtx-study-v2-icon-btn" onClick={onOpenChat} aria-label={text.backToChat}>
+              <Icon name="book" size={16} />
             </button>
           )}
         </div>
@@ -272,10 +272,10 @@ export function StudySessionV2({
               <div className="dtx-study-v2-complete-icon">
                 <Icon name="check" size={32} />
               </div>
-              <h2>{text.studyComplete}</h2>
-              <p>{text.studyCompleteBody}</p>
+              <h2>{text.studyFinishedTitle}</h2>
+              <p>{text.studyFinishedBody}</p>
               <button type="button" className="dtx-primary" onClick={onExit}>
-                {text.studyReturn}
+                {text.studyFinish}
               </button>
             </div>
           )}
@@ -292,7 +292,7 @@ export function StudySessionV2({
             disabled={!canGoPrev()}
             aria-label={text.studyPrevious}
           >
-            <Icon name="chevron-left" size={16} />
+            <Icon name="arrow-left" size={16} />
             <span>{text.studyPrevious}</span>
           </button>
 
@@ -314,10 +314,10 @@ export function StudySessionV2({
               className="dtx-study-v2-nav-btn dtx-study-v2-nav-next"
               onClick={goNext}
               disabled={!canGoNext()}
-              aria-label={text.studyNext}
+              aria-label={text.studyContinue}
             >
               <span>{needsAnswer ? text.studyAnswerFirst : text.studyContinue}</span>
-              <Icon name="chevron-right" size={16} />
+              <Icon name="arrow-right" size={16} />
             </button>
           )}
         </div>
