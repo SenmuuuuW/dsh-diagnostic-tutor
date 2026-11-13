@@ -14,11 +14,12 @@
 
 import { DESIGN_CSS } from './design-styles.js'
 import { PATH_CSS } from './path-styles.js'
+import { HOME_V2_CSS } from './home-v2-styles.js'
 
 /** Marker attribute so the sheet is injected exactly once, and is findable. */
 export const STYLE_ATTR = 'data-diagnostic-tutor-style'
 
-const CSS = `/* The tokens are declared on every root the plugin renders: the panel's
+const CORE_CSS = `/* The tokens are declared on every root the plugin renders: the panel's
    wrapper, the panel grid, and the docked tab.
 
    Each of the three was added for the same reason, one at a time. The wrapper
@@ -1308,7 +1309,7 @@ export function injectStyles(): () => void {
 
   const element = document.createElement('style')
   element.setAttribute(STYLE_ATTR, '')
-  element.textContent = CSS + PATH_CSS + DESIGN_CSS
+  element.textContent = CORE_CSS + PATH_CSS + DESIGN_CSS + HOME_V2_CSS
   document.head.appendChild(element)
   return () => element.remove()
 }
