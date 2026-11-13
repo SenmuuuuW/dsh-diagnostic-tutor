@@ -212,7 +212,7 @@ export function StudySessionV2({
   const needsAnswer = current !== undefined && isInteractive(current) && !recorded.has(current.id)
 
   return (
-    <div className="dtx-study-v2" data-fullscreen={fullscreen}>
+    <div className="dtx-study dtx-study-v2" data-fullscreen={fullscreen}>
       {/* Compact header */}
       <header className="dtx-study-v2-header">
         <button type="button" className="dtx-study-v2-back" onClick={onExit} aria-label={text.studyExit}>
