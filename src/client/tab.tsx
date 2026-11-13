@@ -296,7 +296,7 @@ export function LearningTab({
     return <EmptyTab title={text.emptyLessonTitle} body={text.emptyLessonBody} action={onOpenMapPage === undefined ? undefined : { label: text.openLearningMap, run: onOpenMapPage }} />
   }
   if (studyMode && activeUnit !== undefined) {
-    return <StudySession
+    return <StudySessionV2
       title={item.title}
       courseTitle={learning.overview?.course?.title}
       moduleTitle={module?.title}
