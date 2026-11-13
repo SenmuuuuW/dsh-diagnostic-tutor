@@ -1,0 +1,244 @@
+/** Redesigned Course Workspace for v1.2 — clear route structure and lesson navigation */
+import { useState, type ReactNode } from 'react'
+
+import type { CurriculumItem, Curriculum, PathView, CourseAttempt } from '../path.js'
+import type { NodeView, TaskView } from '../contract.js'
+import { Icon } from './design-icons.jsx'
+import { useDesignText } from './design-text.js'
+import { useLang } from './i18n.js'
+import type { PathClient } from './path-client.js'
+import { CourseSetup } from './course-setup.jsx'
+
+export interface CoursePageV2Props {
+  courseId: string
+  title: string
+  nodes: readonly NodeView[]
+  path: PathView | null
+  sessionId?: string | undefined
+  client: PathClient
+  onOpenChat?: (() => void) | undefined
+  tasks?: readonly TaskView[]
+  onStarted?: (() => void) | undefined
+  onOpenLesson?: (() => void) | undefined
+  onOpenEvidence?: (() => void) | undefined
+  onOpenKnowledge?: (() => void) | undefined
+  onOpenInsights?: (() => void) | undefined
+}
+
+function duration(minutes: number, lang: 'en' | 'zh'): string {
+  if (minutes < 60) return lang === 'zh' ? `${minutes} 分钟` : `${minutes} min`
+  const hours = Math.round(minutes / 60 * 10) / 10
+  return lang === 'zh' ? `${hours} 小时` : `${hours}h`
+}
+
+interface LessonCardProps {
+  code: string
+  title: string
+  topics: string
+  minutes: number
+  status: 'planned' | 'current' | 'completed'
+  onClick: () => void
+  lang: 'en' | 'zh'
+}
+
+function LessonCard({ code, title, topics, minutes, status, onClick, lang }: LessonCardProps): ReactNode {
+  const text = useDesignText()
+  return (
+    <button type="button" className="dtx-course-v2-lesson" data-status={status} onClick={onClick}>
+      <div className="dtx-course-v2-lesson-state">
+        {status === 'completed' && <Icon name="check" size={14} />}
+        {status === 'current' && <span className="dtx-course-v2-lesson-dot" />}
+      </div>
+      <div className="dtx-course-v2-lesson-main">
+        <div className="dtx-course-v2-lesson-head">
+          <span className="dtx-course-v2-lesson-code">{code}</span>
+          <span className="dtx-course-v2-lesson-duration">{duration(minutes, lang)}</span>
+        </div>
+        <h4 className="dtx-course-v2-lesson-title">{title}</h4>
+        {topics && <p className="dtx-course-v2-lesson-topics">{topics}</p>}
+      </div>
+    </button>
+  )
+}
+
+interface ModuleCardProps {
+  number: number
+  title: string
+  description: string
+  hours: string
+  lessonCount: number
+  lessons: readonly { code: string; title: string; topics: string; minutes: number; status: 'planned' | 'current' | 'completed'; onClick: () => void }[]
+  isOpen: boolean
+  isCurrent: boolean
+  onToggle: () => void
+  lang: 'en' | 'zh'
+}
+
+function ModuleCard({ number, title, description, hours, lessonCount, lessons, isOpen, isCurrent, onToggle, lang }: ModuleCardProps): ReactNode {
+  const text = useDesignText()
+  return (
+    <div className="dtx-course-v2-module" data-open={isOpen} data-current={isCurrent}>
+      <button type="button" className="dtx-course-v2-module-toggle" onClick={onToggle}>
+        <div className="dtx-course-v2-module-num">{number}</div>
+        <div className="dtx-course-v2-module-main">
+          <h3 className="dtx-course-v2-module-title">{title}</h3>
+          <p className="dtx-course-v2-module-desc">{description}</p>
+        </div>
+        <div className="dtx-course-v2-module-meta">
+          {hours} · {lessonCount} {lessonCount === 1 ? 'lesson' : 'lessons'}
+        </div>
+        <Icon name="chevron-right" size={18} className="dtx-course-v2-module-chevron" />
+      </button>
+      {isOpen && (
+        <div className="dtx-course-v2-lessons">
+          {lessons.map((lesson, idx) => (
+            <LessonCard key={idx} {...lesson} lang={lang} />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function RouteHeader({ version, itemCount, onExpand }: { version: number; itemCount: number; onExpand: () => void }): ReactNode {
+  const text = useDesignText()
+  return (
+    <div className="dtx-course-v2-route-head">
+      <div>
+        <p className="dtx-course-v2-eyebrow">Learning Route</p>
+        <h2>Route v{version}</h2>
+        <p className="dtx-course-v2-route-meta">{itemCount} lessons</p>
+      </div>
+      <button type="button" className="dtx-secondary" onClick={onExpand}>
+        Expand all modules
+        <Icon name="chevron-down" size={16} />
+      </button>
+    </div>
+  )
+}
+
+export function CoursePageV2({
+  courseId,
+  title,
+  nodes,
+  path,
+  sessionId,
+  client,
+  onOpenChat,
+  tasks,
+  onStarted,
+  onOpenLesson,
+}: CoursePageV2Props): ReactNode {
+  const text = useDesignText()
+  const lang = useLang()
+  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set())
+
+  // Show setup flow if no accepted route
+  const accepted = path?.path.acceptedVersion
+  if (accepted === null) {
+    return <CourseSetup courseId={courseId} title={title} path={path!} sessionId={sessionId} client={client} onOpenChat={onOpenChat} />
+  }
+
+  // Get active route
+  const attempt = path?.run?.attempts.find((a) => a.id === path.run?.activeAttemptId)
+  const route = path?.path.curricula.find((c) => c.version === (attempt?.version ?? accepted))
+
+  if (!route) {
+    return <div className="dtx-course-v2"><p>Loading course...</p></div>
+  }
+
+  const toggleModule = (moduleId: string) => {
+    setExpandedModules((prev) => {
+      const next = new Set(prev)
+      if (next.has(moduleId)) {
+        next.delete(moduleId)
+      } else {
+        next.add(moduleId)
+      }
+      return next
+    })
+  }
+
+  const expandAll = () => {
+    setExpandedModules(new Set(route.modules.map((m) => m.id)))
+  }
+
+  // Build module data
+  const moduleData = route.modules.map((module, moduleIdx) => {
+    const moduleLessons = route.items.filter((item) => item.moduleId === module.id)
+    const totalMinutes = moduleLessons.reduce((sum, item) => sum + (item.durationMinutes ?? 0), 0)
+
+    const lessons = moduleLessons.map((item, lessonIdx) => {
+      const itemAttempt = path.run?.attempts.find((a) => a.itemId === item.id && a.version === route.version)
+      const status: 'planned' | 'current' | 'completed' =
+        itemAttempt?.status === 'completed' ? 'completed' :
+        attempt?.itemId === item.id ? 'current' : 'planned'
+
+      return {
+        code: `${moduleIdx + 1}.${lessonIdx + 1}`,
+        title: item.title,
+        topics: item.topics?.slice(0, 2).join(', ') ?? '',
+        minutes: item.durationMinutes ?? 30,
+        status,
+        onClick: () => {
+          if (onOpenLesson) onOpenLesson()
+        },
+      }
+    })
+
+    const hasCurrent = lessons.some((l) => l.status === 'current')
+
+    return {
+      number: moduleIdx + 1,
+      title: module.title,
+      description: module.description ?? '',
+      hours: duration(totalMinutes, lang),
+      lessonCount: moduleLessons.length,
+      lessons,
+      isOpen: expandedModules.has(module.id) || hasCurrent,
+      isCurrent: hasCurrent,
+      onToggle: () => toggleModule(module.id),
+    }
+  })
+
+  const completed = path.run?.attempts.filter((a) => a.status === 'completed' && a.version === route.version).length ?? 0
+
+  return (
+    <div className="dtx-course-v2">
+      <div className="dtx-course-v2-content">
+        <header className="dtx-course-v2-header">
+          <div>
+            <p className="dtx-course-v2-eyebrow">Course</p>
+            <h1>{title}</h1>
+            {path.path.brief?.purpose && (
+              <p className="dtx-course-v2-purpose">{path.path.brief.purpose}</p>
+            )}
+          </div>
+        </header>
+
+        <div className="dtx-course-v2-progress">
+          <div className="dtx-course-v2-progress-text">
+            <span className="dtx-course-v2-progress-label">Progress</span>
+            <span className="dtx-course-v2-progress-fraction">
+              {completed} / {route.items.length}
+            </span>
+          </div>
+          <div className="dtx-course-v2-progress-bar">
+            <div
+              className="dtx-course-v2-progress-fill"
+              style={{ width: `${route.items.length > 0 ? (completed / route.items.length) * 100 : 0}%` }}
+            />
+          </div>
+        </div>
+
+        <RouteHeader version={route.version} itemCount={route.items.length} onExpand={expandAll} />
+
+        <div className="dtx-course-v2-modules">
+          {moduleData.map((module) => (
+            <ModuleCard key={module.number} {...module} lang={lang} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}

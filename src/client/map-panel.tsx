@@ -22,6 +22,7 @@ import { PathPage } from './path-page.js'
 import { HomePage } from './home.jsx'
 import { HomePageV2 } from './home-v2.jsx'
 import { CoursePage } from './course-page.js'
+import { CoursePageV2 } from './course-page-v2.jsx'
 import { requestStudy } from './study-intent.js'
 import { useCoursePath } from './course-learning.jsx'
 import { ReviewPage } from './review-panel.jsx'
@@ -351,7 +352,7 @@ export function LearningMapPanel({
               onOpenLesson={enterStudy} onOpenRoute={() => setPage('course')}
               onOpenReview={() => openSecondary('review', 'home')} onOpenProject={(id) => void state.enterProject(id)} />
           : page === 'course'
-          ? <CoursePage courseId={overview.course.id} title={overview.course.title} nodes={nodes} path={coursePath}
+          ? <CoursePageV2 courseId={overview.course.id} title={overview.course.title} nodes={nodes} path={coursePath}
               sessionId={sessionId} client={pathClient} onOpenChat={onOpenChat} tasks={overview.tasks ?? []}
               onStarted={enterStudy} onOpenLesson={onOpenLesson === undefined ? undefined : enterStudy}
               onOpenEvidence={() => openSecondary('knowledge', 'course')} onOpenKnowledge={() => openSecondary('knowledge', 'course')} onOpenInsights={() => openSecondary('insights', 'course')}
