@@ -262,7 +262,7 @@ export function StudySessionV2({
             <h1>{title}</h1>
           </div>
 
-          {current && (
+          {current !== undefined && (
             <div className="dtx-study-v2-block">
               <LessonBody blocks={[current]} interaction={blockInteraction} />
             </div>
