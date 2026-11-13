@@ -16,6 +16,7 @@ import { DESIGN_CSS } from './design-styles.js'
 import { PATH_CSS } from './path-styles.js'
 import { HOME_V2_CSS } from './home-v2-styles.js'
 import { COURSE_V2_CSS } from './course-page-v2-styles.js'
+import { STUDY_V2_CSS } from './study-v2-styles.js'
 
 /** Marker attribute so the sheet is injected exactly once, and is findable. */
 export const STYLE_ATTR = 'data-diagnostic-tutor-style'
@@ -1310,7 +1311,7 @@ export function injectStyles(): () => void {
 
   const element = document.createElement('style')
   element.setAttribute(STYLE_ATTR, '')
-  element.textContent = CORE_CSS + PATH_CSS + DESIGN_CSS + HOME_V2_CSS + COURSE_V2_CSS
+  element.textContent = CORE_CSS + PATH_CSS + DESIGN_CSS + HOME_V2_CSS + COURSE_V2_CSS + STUDY_V2_CSS
   document.head.appendChild(element)
   return () => element.remove()
 }
