@@ -120,7 +120,7 @@ export function StudySessionV2({
       stepIndex: state.step,
       scrollRatio: scrollRatio(),
       finished: state.finished,
-      scenes: state.scenes,
+      ...(Object.keys(state.scenes).length === 0 ? {} : { scenes: state.scenes }),
     })
   }
 
@@ -196,12 +196,13 @@ export function StudySessionV2({
     sceneStates.current[blockId] = progress
   }
 
-  const blockInteraction: BlockInteraction | undefined = interaction && current
-    ? {
-        ...interaction,
-        onSceneChange,
-      }
-    : undefined
+  const blockInteraction: BlockInteraction | undefined =
+    interaction && current
+      ? ({
+          ...interaction,
+          onSceneChange,
+        } as BlockInteraction)
+      : undefined
 
   const isLastBlock = step === blocks.length - 1
   const needsAnswer = isInteractive(current) && !recorded.has(current.id)
