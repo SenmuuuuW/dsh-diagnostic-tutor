@@ -128,6 +128,7 @@ export function CoursePageV2({
   tasks,
   onStarted,
   onOpenLesson,
+  onOpenKnowledge,
 }: CoursePageV2Props): ReactNode {
   const text = useDesignText()
   const lang = useLang()
@@ -240,6 +241,14 @@ export function CoursePageV2({
         </div>
 
         <RouteHeader version={route.version} itemCount={route.items.length} onExpand={expandAll} />
+
+        {onOpenKnowledge !== undefined && (
+          <div style={{ marginBottom: 'var(--dt-space-4, 16px)' }}>
+            <button type="button" className="dtx-secondary" onClick={onOpenKnowledge}>
+              {text.tabKnowledge}
+            </button>
+          </div>
+        )}
 
         <div className="dtx-course-v2-modules">
           {moduleData.map((module) => (
