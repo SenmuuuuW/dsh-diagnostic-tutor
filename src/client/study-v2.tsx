@@ -238,7 +238,7 @@ export function StudySessionV2({
               onClick={onToggleFullscreen}
               aria-label={fullscreen ? text.studyExitFullscreen : text.studyEnterFullscreen}
             >
-              <Icon name={fullscreen ? 'minimize' : 'maximize'} size={16} />
+              <Icon name={fullscreen ? 'contract' : 'expand'} size={16} />
             </button>
           )}
           {onOpenChat && (
