@@ -196,7 +196,7 @@ export function StudySessionV2({
     sceneStates.current[blockId] = progress
   }
 
-  const blockInteraction: BlockInteraction | undefined = interaction
+  const blockInteraction: BlockInteraction | undefined = interaction && current
     ? {
         ...interaction,
         onSceneChange,
@@ -236,7 +236,7 @@ export function StudySessionV2({
               type="button"
               className="dtx-study-v2-icon-btn"
               onClick={onToggleFullscreen}
-              aria-label={fullscreen ? text.studyExitFullscreen : text.studyEnterFullscreen}
+              aria-label={fullscreen ? text.studyExitFullscreen : text.studyFullscreen}
             >
               <Icon name={fullscreen ? 'contract' : 'expand'} size={16} />
             </button>
