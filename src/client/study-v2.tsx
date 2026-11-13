@@ -115,13 +115,17 @@ export function StudySessionV2({
     const state = live.current
     const block = blocks[state.step]
     if (block === undefined || onProgressRef.current === undefined) return
-    onProgressRef.current({
+    const progressData: StudyProgressInput = {
       blockId: block.id,
       stepIndex: state.step,
       scrollRatio: scrollRatio(),
+      fullscreen: state.fullscreen,
       finished: state.finished,
-      ...(Object.keys(state.scenes).length === 0 ? {} : { scenes: state.scenes }),
-    })
+    }
+    if (Object.keys(state.scenes).length > 0) {
+      progressData.scenes = state.scenes
+    }
+    onProgressRef.current(progressData)
   }
 
   useEffect(() => {
@@ -264,7 +268,7 @@ export function StudySessionV2({
 
           {current !== undefined && (
             <div className="dtx-study-v2-block">
-              <LessonBody blocks={[current]} interaction={blockInteraction} />
+              <LessonBody blocks={[current] as readonly StoredBlock[]} interaction={blockInteraction} />
             </div>
           )}
 
@@ -301,7 +305,7 @@ export function StudySessionV2({
             <span className="dtx-study-v2-position-current">{step + 1}</span>
             <span className="dtx-study-v2-position-sep">/</span>
             <span className="dtx-study-v2-position-total">{blocks.length}</span>
-            <span className="dtx-study-v2-position-label">{typeLabel(current, lang)}</span>
+            {current !== undefined && <span className="dtx-study-v2-position-label">{typeLabel(current, lang)}</span>}
           </div>
 
           {!finished && isLastBlock ? (
