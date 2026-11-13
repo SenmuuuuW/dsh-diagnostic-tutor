@@ -240,15 +240,18 @@ export function CoursePageV2({
           </div>
         </div>
 
-        <RouteHeader version={route.version} itemCount={route.items.length} onExpand={expandAll} />
-
-        {onOpenKnowledge !== undefined && (
-          <div style={{ marginBottom: 'var(--dt-space-4, 16px)' }}>
-            <button type="button" className="dtx-secondary" onClick={onOpenKnowledge}>
+        <nav className="dtx-course-v2-tabs">
+          <button type="button" className="dtx-course-v2-tab dtx-course-v2-tab-active">
+            {text.courseModules}
+          </button>
+          {onOpenKnowledge !== undefined && (
+            <button type="button" className="dtx-course-v2-tab" onClick={onOpenKnowledge}>
               {text.tabKnowledge}
             </button>
-          </div>
-        )}
+          )}
+        </nav>
+
+        <RouteHeader version={route.version} itemCount={route.items.length} onExpand={expandAll} />
 
         <div className="dtx-course-v2-modules">
           {moduleData.map((module) => (
