@@ -111,7 +111,7 @@ function RouteHeader({ version, itemCount, onExpand }: { version: number; itemCo
       </div>
       <button type="button" className="dtx-secondary" onClick={onExpand}>
         Expand all modules
-        <Icon name="chevron-down" size={16} />
+        <Icon name="chevron-right" size={16} />
       </button>
     </div>
   )
@@ -166,19 +166,27 @@ export function CoursePageV2({
   // Build module data
   const moduleData = route.modules.map((module, moduleIdx) => {
     const moduleLessons = route.items.filter((item) => item.moduleId === module.id)
-    const totalMinutes = moduleLessons.reduce((sum, item) => sum + (item.durationMinutes ?? 0), 0)
+    const totalMinutes = moduleLessons.reduce((sum, item) => {
+      const min = item.minutes?.min ?? 30
+      const max = item.minutes?.max ?? min
+      return sum + Math.round((min + max) / 2)
+    }, 0)
 
     const lessons = moduleLessons.map((item, lessonIdx) => {
-      const itemAttempt = path.run?.attempts.find((a) => a.itemId === item.id && a.version === route.version)
+      const itemAttempt = path?.run?.attempts.find((a) => a.itemId === item.id && a.version === route.version)
       const status: 'planned' | 'current' | 'completed' =
         itemAttempt?.status === 'completed' ? 'completed' :
         attempt?.itemId === item.id ? 'current' : 'planned'
+
+      const min = item.minutes?.min ?? 30
+      const max = item.minutes?.max ?? min
+      const avgMinutes = Math.round((min + max) / 2)
 
       return {
         code: `${moduleIdx + 1}.${lessonIdx + 1}`,
         title: item.title,
         topics: item.topics?.slice(0, 2).join(', ') ?? '',
-        minutes: item.durationMinutes ?? 30,
+        minutes: avgMinutes,
         status,
         onClick: () => {
           if (onOpenLesson) onOpenLesson()
@@ -191,7 +199,7 @@ export function CoursePageV2({
     return {
       number: moduleIdx + 1,
       title: module.title,
-      description: module.description ?? '',
+      description: module.overview ?? '',
       hours: duration(totalMinutes, lang),
       lessonCount: moduleLessons.length,
       lessons,
@@ -201,7 +209,7 @@ export function CoursePageV2({
     }
   })
 
-  const completed = path.run?.attempts.filter((a) => a.status === 'completed' && a.version === route.version).length ?? 0
+  const completed = path?.run?.attempts.filter((a) => a.status === 'completed' && a.version === route.version).length ?? 0
 
   return (
     <div className="dtx-course-v2">
@@ -210,7 +218,7 @@ export function CoursePageV2({
           <div>
             <p className="dtx-course-v2-eyebrow">Course</p>
             <h1>{title}</h1>
-            {path.path.brief?.purpose && (
+            {path?.path.brief?.purpose && (
               <p className="dtx-course-v2-purpose">{path.path.brief.purpose}</p>
             )}
           </div>

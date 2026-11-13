@@ -353,7 +353,7 @@ export function LearningMapPanel({
               onOpenReview={() => openSecondary('review', 'home')} onOpenProject={(id) => void state.enterProject(id)} />
           : page === 'course'
           ? <CoursePageV2 courseId={overview.course.id} title={overview.course.title} nodes={nodes} path={coursePath}
-              sessionId={sessionId} client={pathClient} onOpenChat={onOpenChat} tasks={overview.tasks ?? []}
+              sessionId={sessionId} client={pathClient ?? defaultPathClient} onOpenChat={onOpenChat} tasks={overview.tasks ?? []}
               onStarted={enterStudy} onOpenLesson={onOpenLesson === undefined ? undefined : enterStudy}
               onOpenEvidence={() => openSecondary('knowledge', 'course')} onOpenKnowledge={() => openSecondary('knowledge', 'course')} onOpenInsights={() => openSecondary('insights', 'course')}
               {...(sessionActivity === undefined ? {} : { sessionActivity })} />
