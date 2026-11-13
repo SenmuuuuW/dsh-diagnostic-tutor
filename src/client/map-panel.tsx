@@ -20,6 +20,7 @@ import { evidenceKindLabel } from './map-text.js'
 import { formatWhen, relationLabel, stateExplanation } from './model.js'
 import { PathPage } from './path-page.js'
 import { HomePage } from './home.jsx'
+import { HomePageV2 } from './home-v2.jsx'
 import { CoursePage } from './course-page.js'
 import { requestStudy } from './study-intent.js'
 import { useCoursePath } from './course-learning.jsx'
@@ -346,7 +347,7 @@ export function LearningMapPanel({
       </nav>}
       <div className="dtx-scroll">
         {page === 'home'
-          ? <HomePage overview={overview} path={coursePath} reviewClient={reviewClient}
+          ? <HomePageV2 overview={overview} path={coursePath} reviewClient={reviewClient}
               onOpenLesson={enterStudy} onOpenRoute={() => setPage('course')}
               onOpenReview={() => openSecondary('review', 'home')} onOpenProject={(id) => void state.enterProject(id)} />
           : page === 'course'
