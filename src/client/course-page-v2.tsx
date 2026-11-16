@@ -129,6 +129,7 @@ export function CoursePageV2({
   onStarted,
   onOpenLesson,
   onOpenKnowledge,
+  onOpenInsights,
 }: CoursePageV2Props): ReactNode {
   const text = useDesignText()
   const lang = useLang()
@@ -156,6 +157,11 @@ export function CoursePageV2({
       {onOpenKnowledge !== undefined && (
         <button type="button" className="dtx-course-v2-tab" onClick={onOpenKnowledge}>
           {text.tabKnowledge}
+        </button>
+      )}
+      {onOpenInsights !== undefined && (
+        <button type="button" className="dtx-course-v2-tab" onClick={onOpenInsights}>
+          {text.tabInsights}
         </button>
       )}
     </nav>
