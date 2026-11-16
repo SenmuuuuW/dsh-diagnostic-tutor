@@ -136,7 +136,7 @@ function ReviewCard({
   onOpen: () => void
 }): ReactNode {
   return (
-    <button type="button" className="dtx-home-v2-review" onClick={onOpen}>
+    <button type="button" className="dtx-home-v2-review dtx-home-review" onClick={onOpen}>
       <div className="dtx-home-v2-review-icon">
         <Icon name="check" size={24} />
       </div>
