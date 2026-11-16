@@ -44,7 +44,7 @@ interface LessonCardProps {
 function LessonCard({ code, title, topics, minutes, status, onClick, lang }: LessonCardProps): ReactNode {
   const text = useDesignText()
   return (
-    <button type="button" className="dtx-course-v2-lesson" data-status={status} onClick={onClick}>
+    <button type="button" className="dtx-course-v2-lesson dtx-lesson" data-status={status} onClick={onClick}>
       <div className="dtx-course-v2-lesson-state">
         {status === 'completed' && <Icon name="check" size={14} />}
         {status === 'current' && <span className="dtx-course-v2-lesson-dot" />}
@@ -77,7 +77,7 @@ interface ModuleCardProps {
 function ModuleCard({ number, title, description, hours, lessonCount, lessons, isOpen, isCurrent, onToggle, lang }: ModuleCardProps): ReactNode {
   const text = useDesignText()
   return (
-    <div className="dtx-course-v2-module" data-open={isOpen} data-current={isCurrent}>
+    <div className="dtx-course-v2-module dtx-route-card" data-open={isOpen} data-current={isCurrent}>
       <button type="button" className="dtx-course-v2-module-toggle" onClick={onToggle}>
         <div className="dtx-course-v2-module-num">{number}</div>
         <div className="dtx-course-v2-module-main">
@@ -110,7 +110,7 @@ function RouteHeader({ version, itemCount, onExpand }: { version: number; itemCo
         <p className="dtx-course-v2-route-meta">{itemCount} lessons</p>
       </div>
       <button type="button" className="dtx-secondary" onClick={onExpand}>
-        Expand all modules
+        {text.expandAll}
         <Icon name="chevron-right" size={16} />
       </button>
     </div>
@@ -134,18 +134,49 @@ export function CoursePageV2({
   const lang = useLang()
   const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set())
 
-  // Show setup flow if no accepted route
-  const accepted = path?.path.acceptedVersion
-  if (accepted === null) {
-    return <CourseSetup courseId={courseId} title={title} path={path!} sessionId={sessionId} client={client} onOpenChat={onOpenChat} />
+  // The header and the tab strip belong to the course, not to the route: the
+  // knowledge map is readable before (and while) the route loads, so it must not
+  // disappear behind a loading body.
+  const header = (
+    <header className="dtx-course-v2-header">
+      <div>
+        <p className="dtx-course-v2-eyebrow">{text.tabCourse}</p>
+        <h1>{title}</h1>
+        {path?.path.brief?.purpose !== undefined && (
+          <p className="dtx-course-v2-purpose">{path.path.brief.purpose}</p>
+        )}
+      </div>
+    </header>
+  )
+  const tabs = (
+    <nav className="dtx-course-v2-tabs" aria-label={text.tabCourse}>
+      <button type="button" className="dtx-course-v2-tab dtx-course-v2-tab-active" aria-current="page">
+        {text.courseModules}
+      </button>
+      {onOpenKnowledge !== undefined && (
+        <button type="button" className="dtx-course-v2-tab" onClick={onOpenKnowledge}>
+          {text.tabKnowledge}
+        </button>
+      )}
+    </nav>
+  )
+
+  if (path === null) {
+    return <div className="dtx-course-v2"><div className="dtx-course-v2-content">{header}{tabs}<p className="dtx-status">{text.loading}</p></div></div>
   }
 
-  // Get active route
-  const attempt = path?.run?.attempts.find((a) => a.id === path.run?.activeAttemptId)
-  const route = path?.path.curricula.find((c) => c.version === (attempt?.version ?? accepted))
+  const accepted = path.path.acceptedVersion
+  if (accepted === null) {
+    return <div className="dtx-course-v2"><div className="dtx-course-v2-content">{header}{tabs}
+      <CourseSetup courseId={courseId} title={title} path={path} sessionId={sessionId} client={client} onOpenChat={onOpenChat} />
+    </div></div>
+  }
 
-  if (!route) {
-    return <div className="dtx-course-v2"><p>Loading course...</p></div>
+  const attempt = path.run?.attempts.find((a) => a.id === path.run?.activeAttemptId)
+  const route = path.path.curricula.find((c) => c.version === (attempt?.version ?? accepted))
+
+  if (route === undefined) {
+    return <div className="dtx-course-v2"><div className="dtx-course-v2-content">{header}{tabs}<p className="dtx-status">{text.loading}</p></div></div>
   }
 
   const toggleModule = (moduleId: string) => {
@@ -213,21 +244,14 @@ export function CoursePageV2({
   const completed = path?.run?.attempts.filter((a) => a.status === 'completed' && a.version === route.version).length ?? 0
 
   return (
-    <div className="dtx-course-v2">
+    <div className="dtx-course-v2 dtx-course-layout dtx-course">
       <div className="dtx-course-v2-content">
-        <header className="dtx-course-v2-header">
-          <div>
-            <p className="dtx-course-v2-eyebrow">Course</p>
-            <h1>{title}</h1>
-            {path?.path.brief?.purpose && (
-              <p className="dtx-course-v2-purpose">{path.path.brief.purpose}</p>
-            )}
-          </div>
-        </header>
+        {header}
+        {tabs}
 
         <div className="dtx-course-v2-progress">
           <div className="dtx-course-v2-progress-text">
-            <span className="dtx-course-v2-progress-label">Progress</span>
+            <span className="dtx-course-v2-progress-label">{text.courseProgress}</span>
             <span className="dtx-course-v2-progress-fraction">
               {completed} / {route.items.length}
             </span>
@@ -240,17 +264,6 @@ export function CoursePageV2({
           </div>
         </div>
 
-        <nav className="dtx-course-v2-tabs">
-          <button type="button" className="dtx-course-v2-tab dtx-course-v2-tab-active">
-            {text.courseModules}
-          </button>
-          {onOpenKnowledge !== undefined && (
-            <button type="button" className="dtx-course-v2-tab" onClick={onOpenKnowledge}>
-              {text.tabKnowledge}
-            </button>
-          )}
-        </nav>
-
         <RouteHeader version={route.version} itemCount={route.items.length} onExpand={expandAll} />
 
         <div className="dtx-course-v2-modules">
@@ -258,6 +271,17 @@ export function CoursePageV2({
             <ModuleCard key={module.number} {...module} lang={lang} />
           ))}
         </div>
+
+        <aside className="dtx-course-side">
+          <section className="dtx-card">
+            <h2>{text.courseInfoTitle}</h2>
+            <ul className="dtx-course-info-list">
+              <li><span>{text.courseRoute(route.version)}</span></li>
+              <li><span>{text.courseLessons(route.items.length)}</span></li>
+              <li><span>{text.courseCompleted(completed, route.items.length)}</span></li>
+            </ul>
+          </section>
+        </aside>
       </div>
     </div>
   )

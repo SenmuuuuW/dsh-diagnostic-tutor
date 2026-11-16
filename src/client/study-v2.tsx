@@ -102,6 +102,7 @@ export function StudySessionV2({
 
   const restored = useRef(false)
   const scrollReady = useRef(false)
+  const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const scrollRatio = (): number => {
     if (!scrollReady.current && initialStudy !== undefined) return initialStudy.scrollRatio
@@ -127,44 +128,39 @@ export function StudySessionV2({
     }
     onProgressRef.current(progressData)
   }
+  const reportRef = useRef<(() => void) | undefined>(undefined)
+  reportRef.current = report
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      scrollReady.current = true
-    }, 100)
-    return () => clearTimeout(timer)
-  }, [])
-
-  useEffect(() => {
-    if (!restored.current && initialStudy !== undefined && rootRef.current !== null) {
+    // Mark the surface live synchronously so the first progress report is not
+    // lost in tests or in a hidden tab; restore the scroll position on the frame.
+    scrollReady.current = false
+    restored.current = true
+    const frame = requestAnimationFrame(() => {
       const element = rootRef.current
-      const max = element.scrollHeight - element.clientHeight
-      if (max > 0) {
-        element.scrollTop = initialStudy.scrollRatio * max
+      if (element !== null && initialStudy !== undefined) {
+        const max = element.scrollHeight - element.clientHeight
+        if (max > 0) element.scrollTop = initialStudy.scrollRatio * max
       }
-      restored.current = true
-    }
+      scrollReady.current = true
+    })
+    return () => cancelAnimationFrame(frame)
   }, [initialStudy])
 
   useEffect(() => {
-    const timer = setTimeout(report, 800)
-    return () => clearTimeout(timer)
-  }, [step, finished])
+    if (!restored.current) return
+    report()
+  }, [step, finished, fullscreen])
 
-  useEffect(() => {
-    const element = rootRef.current
-    if (element === null) return
-    let timer: ReturnType<typeof setTimeout> | null = null
-    const onScroll = () => {
-      if (timer !== null) clearTimeout(timer)
-      timer = setTimeout(report, 1200)
-    }
-    element.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      element.removeEventListener('scroll', onScroll)
-      if (timer !== null) clearTimeout(timer)
-    }
+  useEffect(() => () => {
+    if (scrollTimer.current !== null) clearTimeout(scrollTimer.current)
   }, [])
+
+  const onScroll = (): void => {
+    if (!restored.current) return
+    if (scrollTimer.current !== null) clearTimeout(scrollTimer.current)
+    scrollTimer.current = setTimeout(report, 200)
+  }
 
   const canGoNext = (): boolean => {
     if (current === undefined) return false
@@ -215,11 +211,13 @@ export function StudySessionV2({
     <div className="dtx-study dtx-study-v2" data-fullscreen={fullscreen}>
       {/* Compact header */}
       <header className="dtx-study-v2-header">
-        <button type="button" className="dtx-study-v2-back" onClick={onExit} aria-label={text.studyExit}>
+        <button type="button" className="dtx-study-v2-back" onClick={onExit}>
           <Icon name="arrow-left" size={16} />
+          <span>{text.studyExit}</span>
         </button>
 
         <div className="dtx-study-v2-breadcrumb">
+          <span className="dtx-study-v2-eyebrow">{fullscreen ? text.studyFocus : `${text.studyFocus} · ${text.studyHalfScreen}`}</span>
           {courseTitle && <span className="dtx-study-v2-course">{courseTitle}</span>}
           {moduleTitle && (
             <>
@@ -260,14 +258,18 @@ export function StudySessionV2({
       </div>
 
       {/* Main content area */}
-      <div className="dtx-study-v2-scroll" ref={rootRef}>
+      <div className="dtx-study-v2-scroll" ref={rootRef} onScroll={onScroll}>
         <div className="dtx-study-v2-content">
           <div className="dtx-study-v2-lesson-title">
+            <p className="dtx-study-v2-stepbar">
+              <span>{text.studyStep(step + 1, blocks.length)}</span>
+              {current !== undefined && <span>{typeLabel(current, lang)}</span>}
+            </p>
             <h1>{title}</h1>
           </div>
 
           {current !== undefined ? (
-            <div className="dtx-study-v2-block">
+            <div className="dtx-study-v2-block dtx-study-card">
               <LessonBody blocks={[current] as readonly StoredBlock[]} interaction={blockInteraction} />
             </div>
           ) : null}

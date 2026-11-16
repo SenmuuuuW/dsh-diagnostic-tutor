@@ -186,6 +186,9 @@ const en = {
   // Course
   courseGoalEmpty: 'The tutor has not written a goal for this course yet.',
   courseModules: 'Modules & lessons',
+  courseProgress: 'Progress',
+  courseLessonLabel: 'lesson',
+  courseLessonsLabel: 'lessons',
   courseInfoTitle: 'Course information',
   courseRoute: (version: number): string => `Route v${version}`,
   courseLessons: (lessons: number): string => `${lessons} lessons`,
@@ -591,6 +594,9 @@ const zh: typeof en = {
   // Course
   courseGoalEmpty: '导师还没有为这门课写下目标。',
   courseModules: '模块与课次',
+  courseProgress: '进度',
+  courseLessonLabel: '课',
+  courseLessonsLabel: '课',
   courseInfoTitle: '课程信息',
   courseRoute: (version: number): string => `路线 v${version}`,
   courseLessons: (lessons: number): string => `${lessons} 课`,

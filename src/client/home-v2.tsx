@@ -203,21 +203,22 @@ export function HomePageV2({
   const continueAction = hasContinue && onOpenLesson !== undefined ? onOpenLesson : onOpenRoute
 
   return (
-    <div className="dtx-home-v2">
+    <div className="dtx-home-v2 dtx-home">
       <header className="dtx-home-v2-header">
         <h1>{text.homeTitle}</h1>
       </header>
 
-      {overview.course !== null && (
-        <ContinueCard
-          title={continueTitle}
-          subtitle={continueSubtitle}
-          meta={continueMeta}
-          buttonLabel={continueButton}
-          onAction={continueAction}
-          isCurrent={hasContinue}
-        />
-      )}
+      <div className="dtx-home-copy">
+        {overview.course !== null && (
+          <ContinueCard
+            title={continueTitle}
+            subtitle={continueSubtitle}
+            meta={continueMeta}
+            buttonLabel={continueButton}
+            onAction={continueAction}
+            isCurrent={hasContinue}
+          />
+        )}
 
       <div className="dtx-home-v2-grid">
         <section className="dtx-home-v2-section">
@@ -276,6 +277,7 @@ export function HomePageV2({
             </div>
           )}
         </aside>
+      </div>
       </div>
     </div>
   )
