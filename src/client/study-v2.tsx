@@ -1,8 +1,9 @@
 /**
  * v1.2 Interactive Study — focused learning canvas with contextual navigation
  *
- * Redesigned for immersive, distraction-free learning:
+ * Redesigned for immersive, distraction-free learning with Direction C patterns:
  * - Content-first layout with generous reading space
+ * - Step navigator rail on desktop (900px+)
  * - Minimal but clear navigation context
  * - Smooth block transitions
  * - Clear Continue action
@@ -18,6 +19,8 @@ import type { BlockInteraction } from './blocks.jsx'
 import { useDesignText } from './design-text.js'
 import { Icon } from './design-icons.jsx'
 import { useLang } from './i18n.js'
+import { StudyRail } from './study-rail.jsx'
+import { StudyNavFooter } from './study-nav-footer.jsx'
 
 export interface StudySessionV2Props {
   title: string
@@ -209,7 +212,7 @@ export function StudySessionV2({
 
   return (
     <div className="dtx-study dtx-study-v2" data-fullscreen={fullscreen}>
-      {/* Compact header */}
+      {/* Header */}
       <header className="dtx-study-v2-header">
         <button type="button" className="dtx-study-v2-back" onClick={onExit}>
           <Icon name="arrow-left" size={16} />
@@ -257,78 +260,61 @@ export function StudySessionV2({
         <div className="dtx-study-v2-progress-fill" style={{ width: `${((step + 1) / blocks.length) * 100}%` }} />
       </div>
 
-      {/* Main content area */}
-      <div className="dtx-study-v2-scroll" ref={rootRef} onScroll={onScroll}>
-        <div className="dtx-study-v2-content">
-          <div className="dtx-study-v2-lesson-title">
-            <p className="dtx-study-v2-stepbar">
-              <span>{text.studyStep(step + 1, blocks.length)}</span>
-              {current !== undefined && <span>{typeLabel(current, lang)}</span>}
-            </p>
-            <h1>{title}</h1>
-          </div>
+      {/* Direction C layout: rail + main content */}
+      <div className="dtx-study-v2-layout">
+        {/* Step navigator rail (desktop only) */}
+        <StudyRail
+          currentStep={step + 1}
+          totalSteps={blocks.length}
+          onSelectStep={(newStep) => {
+            setStep(newStep - 1)
+            if (rootRef.current) rootRef.current.scrollTop = 0
+          }}
+          lessonTitle={title}
+        />
 
-          {current !== undefined ? (
-            <div className="dtx-study-v2-block dtx-study-card">
-              <LessonBody blocks={[current] as readonly StoredBlock[]} interaction={blockInteraction} />
+        {/* Main scrollable content area */}
+        <div className="dtx-study-v2-scroll" ref={rootRef} onScroll={onScroll}>
+          <div className="dtx-study-v2-content">
+            <div className="dtx-study-v2-lesson-title">
+              <p className="dtx-study-v2-stepbar">
+                <span>{text.studyStep(step + 1, blocks.length)}</span>
+                {current !== undefined && <span>{typeLabel(current, lang)}</span>}
+              </p>
+              <h1>{title}</h1>
             </div>
-          ) : null}
 
-          {finished && isLastBlock && (
-            <div className="dtx-study-v2-complete">
-              <div className="dtx-study-v2-complete-icon">
-                <Icon name="check" size={32} />
+            {current !== undefined ? (
+              <div className="dtx-study-v2-block dtx-study-card">
+                <LessonBody blocks={[current] as readonly StoredBlock[]} interaction={blockInteraction} />
               </div>
-              <h2>{text.studyFinishedTitle}</h2>
-              <p>{text.studyFinishedBody}</p>
-              <button type="button" className="dtx-primary" onClick={onExit}>
-                {text.studyFinish}
-              </button>
-            </div>
-          )}
+            ) : null}
+
+            {finished && isLastBlock && (
+              <div className="dtx-study-v2-complete">
+                <div className="dtx-study-v2-complete-icon">
+                  <Icon name="check" size={32} />
+                </div>
+                <h2>{text.studyFinishedTitle}</h2>
+                <p>{text.studyFinishedBody}</p>
+                <button type="button" className="dtx-primary" onClick={onExit}>
+                  {text.studyFinish}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Bottom navigation */}
-      <footer className="dtx-study-v2-footer">
-        <div className="dtx-study-v2-footer-inner">
-          <button
-            type="button"
-            className="dtx-study-v2-nav-btn"
-            onClick={goPrev}
-            disabled={!canGoPrev()}
-            aria-label={text.studyPrevious}
-          >
-            <Icon name="arrow-left" size={16} />
-            <span>{text.studyPrevious}</span>
-          </button>
-
-          <div className="dtx-study-v2-position">
-            <span className="dtx-study-v2-position-current">{step + 1}</span>
-            <span className="dtx-study-v2-position-sep">/</span>
-            <span className="dtx-study-v2-position-total">{blocks.length}</span>
-            {current !== undefined && <span className="dtx-study-v2-position-label">{typeLabel(current, lang)}</span>}
-          </div>
-
-          {!finished && isLastBlock ? (
-            <button type="button" className="dtx-primary" onClick={finish} disabled={needsAnswer}>
-              <span>{text.studyFinish}</span>
-              <Icon name="check" size={16} />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="dtx-study-v2-nav-btn dtx-study-v2-nav-next"
-              onClick={goNext}
-              disabled={!canGoNext()}
-              aria-label={text.studyContinue}
-            >
-              <span>{needsAnswer ? text.studyAnswerFirst : text.studyContinue}</span>
-              <Icon name="arrow-right" size={16} />
-            </button>
-          )}
-        </div>
-      </footer>
+      {/* Direction C navigation footer */}
+      <StudyNavFooter
+        currentStep={step + 1}
+        totalSteps={blocks.length}
+        onPrevious={goPrev}
+        onNext={goNext}
+        onContinue={!finished && isLastBlock ? finish : undefined}
+        hasInteractive={!needsAnswer || finished}
+      />
     </div>
   )
 }
