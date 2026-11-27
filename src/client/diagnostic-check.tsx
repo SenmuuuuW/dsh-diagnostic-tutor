@@ -1,166 +1,87 @@
-/** Diagnostic Check — Direction C quiz component with hints and tutor handoff */
-import { useState, useRef, useEffect, useId, type ReactNode } from 'react'
-import { Icon } from './design-icons.jsx'
-import { useDesignText } from './design-text.js'
-import { useLang } from './i18n.js'
+/**
+ * Diagnostic Check — Direction C presentation of a single multiple-choice quiz
+ * question.
+ *
+ * Evidence semantics are unchanged from the plain quiz renderer:
+ * - choices are real radio inputs, so keyboard, screen readers and existing
+ *   selectors behave exactly as before;
+ * - nothing is submitted until the learner presses the record button;
+ * - the stored answer key is never consulted, so the UI never claims an answer
+ *   is correct or incorrect — judgement belongs to the tutor;
+ * - a recorded response is shown as recorded and locked.
+ */
+import { useId, type ReactNode } from 'react'
 
-export interface CheckOption {
-  id: string
-  label: string
-  explanation?: string
+export interface DiagnosticCheckOption {
+  value: string
+  label: ReactNode
 }
 
 export interface DiagnosticCheckProps {
-  questionText: string
-  options: readonly CheckOption[]
-  onSubmit: (optionId: string) => void
-  submitted?: string | undefined
-  feedback?: { correct: boolean; message: string } | undefined
-  hint?: string | undefined
-  onRevealHint?: (() => void) | undefined
-  hintRevealed?: boolean | undefined
-  compact?: boolean | undefined
-  onOpenTutor?: (() => void) | undefined
+  /** Stable radio group name, normally `${blockId}-${questionId}`. */
+  name: string
+  prompt: ReactNode
+  options: readonly DiagnosticCheckOption[]
+  /** Current choice (unsent selection or the recorded value). */
+  chosen: string
+  onChoose: (value: string) => void
+  /** True once the runtime has recorded a response for this block. */
+  recorded: boolean
+  /** No interaction available: read-only, answered in chat. */
+  readOnly: boolean
+  busy: boolean
+  error: string
+  onSubmit: () => void
+  labels: {
+    eyebrow: string
+    submit: string
+    recorded: string
+    readOnly: string
+  }
 }
 
 export function DiagnosticCheck({
-  questionText,
-  options,
-  onSubmit,
-  submitted,
-  feedback,
-  hint,
-  onRevealHint,
-  hintRevealed,
-  compact = false,
-  onOpenTutor,
+  name, prompt, options, chosen, onChoose, recorded, readOnly, busy, error, onSubmit, labels,
 }: DiagnosticCheckProps): ReactNode {
-  const text = useDesignText()
-  const lang = useLang()
-  const [selected, setSelected] = useState<string | null>(null)
   const uid = useId()
-  const feedbackRef = useRef<HTMLDivElement>(null)
-
-  const isSubmitted = submitted !== undefined
-  const isCorrect = feedback?.correct === true
-
-  // Focus management: when feedback appears, announce it
-  useEffect(() => {
-    if (isSubmitted && feedbackRef.current) {
-      feedbackRef.current.focus({ preventScroll: true })
-      feedbackRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    }
-  }, [isSubmitted])
-
-  const handleOptionClick = (optionId: string) => {
-    if (isSubmitted) return
-    setSelected(optionId)
-  }
-
-  const handleSubmit = () => {
-    if (selected === null || isSubmitted) return
-    onSubmit(selected)
-  }
-
-  const canRevealHint = hint !== undefined && !hintRevealed && !isSubmitted
-
+  const locked = recorded || readOnly
   return (
-    <div className={`dtx-diagnostic-check ${compact ? 'dtx-diagnostic-check-compact' : ''}`}>
-      <div className="dtx-check-question">
-        <p className="dtx-check-question-text">{questionText}</p>
-      </div>
-
-      <div className="dtx-check-options" role="group" aria-labelledby={`${uid}-options`}>
-        <p id={`${uid}-options`} className="sr-only">
-          {text.selectAnswer ?? 'Select an answer'}
-        </p>
-        {options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => handleOptionClick(option.id)}
-            disabled={isSubmitted}
-            data-selected={selected === option.id}
-            data-submitted={submitted === option.id}
-            data-correct={submitted === option.id && isCorrect}
-            data-incorrect={submitted === option.id && !isCorrect}
+    <div className="dtx-diagnostic-check" data-state={recorded ? 'recorded' : readOnly ? 'read-only' : 'open'}>
+      <p className="dtx-check-eyebrow">{labels.eyebrow}</p>
+      <p className="dtx-check-question-text" id={`${uid}-prompt`}>{prompt}</p>
+      <div className="dtx-check-options" role="radiogroup" aria-labelledby={`${uid}-prompt`}>
+        {options.map((option, index) => (
+          <label
+            key={option.value}
             className="dtx-check-option"
+            data-selected={chosen === option.value ? 'true' : undefined}
+            data-recorded={recorded && chosen === option.value ? 'true' : undefined}
           >
-            <span className="dtx-check-option-radio">
-              {submitted === option.id && (
-                <Icon
-                  name={isCorrect ? 'check' : 'x'}
-                  size={16}
-                  className="dtx-check-option-icon"
-                />
-              )}
-            </span>
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={chosen === option.value}
+              disabled={locked}
+              onChange={() => onChoose(option.value)}
+            />
+            <span className="dtx-check-option-key" aria-hidden="true">{String.fromCharCode(65 + index)}</span>
             <span className="dtx-check-option-label">{option.label}</span>
-          </button>
+          </label>
         ))}
       </div>
-
-      {!isSubmitted && selected !== null && (
-        <div className="dtx-check-actions">
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="dtx-primary"
-          >
-            {text.submit ?? 'Submit'}
-          </button>
-        </div>
-      )}
-
-      {isSubmitted && feedback && (
-        <div
-          ref={feedbackRef}
-          className="dtx-check-feedback"
-          data-correct={isCorrect}
-          tabIndex={-1}
-        >
-          <div className="dtx-check-feedback-icon">
-            <Icon
-              name={isCorrect ? 'check' : 'alert-circle'}
-              size={20}
-              className={isCorrect ? 'dtx-check-feedback-success' : 'dtx-check-feedback-error'}
-            />
-          </div>
-          <div className="dtx-check-feedback-content">
-            <p className="dtx-check-feedback-message">{feedback.message}</p>
-            {!isCorrect && hint && !hintRevealed && canRevealHint && (
-              <button
-                type="button"
-                onClick={onRevealHint}
-                className="dtx-check-hint-btn"
-              >
-                <Icon name="lightbulb" size={14} />
-                {text.showHint ?? 'Show hint'}
+      {readOnly
+        ? <p className="dt-caption">{labels.readOnly}</p>
+        : recorded
+          ? <p className="dtx-check-feedback dt-quiz-recorded" role="status">{labels.recorded}</p>
+          : (
+            <div className="dtx-check-actions">
+              <button type="button" className="dt-secondary dtx-check-submit" disabled={busy || chosen === ''} onClick={onSubmit}>
+                {labels.submit}
               </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {hintRevealed && hint && (
-        <div className="dtx-check-hint">
-          <Icon name="lightbulb" size={16} className="dtx-check-hint-icon" />
-          <p className="dtx-check-hint-text">{hint}</p>
-        </div>
-      )}
-
-      {isSubmitted && onOpenTutor && (
-        <div className="dtx-check-tutor">
-          <button
-            type="button"
-            onClick={onOpenTutor}
-            className="dtx-check-tutor-btn"
-          >
-            <Icon name="message-square" size={14} />
-            {text.askTutor ?? 'Ask the Tutor'}
-          </button>
-        </div>
-      )}
+            </div>
+          )}
+      {error !== '' && <p className="dt-caption" role="alert">{error}</p>}
     </div>
   )
 }

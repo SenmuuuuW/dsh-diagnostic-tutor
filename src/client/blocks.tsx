@@ -20,6 +20,7 @@ import { MathMLView } from './mathml.jsx'
 import { ScenePlayer } from './scene-player.jsx'
 import { compileExpression } from '../expression.js'
 import { sanitizeSvg } from './sanitize-svg.js'
+import { DiagnosticCheck } from './diagnostic-check.jsx'
 
 import type { Block, HandoffView, KnownBlock, NextStepView, StoredBlock } from '../contract.js'
 import type { SceneProgress } from '../path.js'
@@ -640,6 +641,31 @@ function QuizBlockView({ block, interaction }: BlockRenderProps): ReactNode {
     } catch {
       setError(text.answerFailed)
     } finally { setBusy(false) }
+  }
+  // Direction C: a single multiple-choice question is presented as a
+  // DiagnosticCheck. Same state, same submit path, same evidence — only the
+  // presentation differs. Multi-question and free-text quizzes keep the list.
+  const single = block.content.questions.length === 1 ? block.content.questions[0]! : undefined
+  if (single !== undefined && single.options !== undefined) {
+    const chosen = recorded?.answers.find((answer) => answer.questionId === single.id)?.value ?? values[single.id] ?? ''
+    return (
+      <div className="dt-block dt-block-quiz dt-block-quiz-check">
+        <BlockLabel icon={<span aria-hidden="true">?</span>}>{text.quiz}{block.content.title === undefined ? '' : ` · ${block.content.title}`}</BlockLabel>
+        <DiagnosticCheck
+          name={`${block.id}-${single.id}`}
+          prompt={inline(single.prompt)}
+          options={single.options.map((option) => ({ value: option, label: inline(option) }))}
+          chosen={chosen}
+          onChoose={(value) => select(single.id, value)}
+          recorded={submitted}
+          readOnly={interaction === undefined}
+          busy={busy}
+          error={error}
+          onSubmit={() => void submit()}
+          labels={{ eyebrow: text.yourTurn, submit: text.submitAnswer, recorded: text.answerRecorded, readOnly: text.quizAnswerInChat }}
+        />
+      </div>
+    )
   }
   return (
     <div className="dt-block dt-block-quiz">

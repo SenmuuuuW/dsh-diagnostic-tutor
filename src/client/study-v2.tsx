@@ -1,13 +1,16 @@
 /**
- * v1.2 Interactive Study — focused learning canvas with contextual navigation
+ * v1.2 Interactive Study — Direction C focused learning canvas.
  *
- * Redesigned for immersive, distraction-free learning with Direction C patterns:
- * - Content-first layout with generous reading space
- * - Step navigator rail on desktop (900px+)
- * - Minimal but clear navigation context
- * - Smooth block transitions
- * - Clear Continue action
- * - Progress indicator without clutter
+ * Layout: compact header, thin progress track, step rail (desktop sidebar,
+ * mobile bottom sheet), one block at a time, and a prev / position / next
+ * footer.
+ *
+ * Runtime contracts are the same as the original StudySession:
+ * - answers go through `interaction.submit`; `onRecorded` only observes;
+ * - a quiz or flashcard with an interaction blocks Continue/Finish and the
+ *   rail until its answer is recorded (the rail can revisit, never skip);
+ * - scene position is presentation state, persisted through `onProgress`;
+ * - nothing advances on its own and the finish screen states facts only.
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
@@ -19,7 +22,7 @@ import type { BlockInteraction } from './blocks.jsx'
 import { useDesignText } from './design-text.js'
 import { Icon } from './design-icons.jsx'
 import { useLang } from './i18n.js'
-import { StudyRail } from './study-rail.jsx'
+import { StudyRail, type StudyRailStep } from './study-rail.jsx'
 import { StudyNavFooter } from './study-nav-footer.jsx'
 
 export interface StudySessionV2Props {
@@ -55,7 +58,7 @@ const TYPE_LABELS = {
   scene: { zh: '动态场景', en: 'Interactive scene' },
 } as const
 
-function isInteractive(block: StoredBlock): boolean {
+function isPractice(block: StoredBlock): boolean {
   return isKnownBlock(block) && (block.type === 'quiz' || block.type === 'flashcard')
 }
 
@@ -65,18 +68,8 @@ function typeLabel(block: StoredBlock, lang: 'en' | 'zh'): string {
 }
 
 export function StudySessionV2({
-  title,
-  courseTitle,
-  moduleTitle,
-  code,
-  blocks,
-  interaction,
-  onExit,
-  onOpenChat,
-  fullscreen = false,
-  onToggleFullscreen,
-  initialStudy,
-  onProgress,
+  title, courseTitle, moduleTitle, code, blocks, interaction, onExit, onOpenChat,
+  fullscreen = false, onToggleFullscreen, initialStudy, onProgress,
 }: StudySessionV2Props): ReactNode {
   const text = useDesignText()
   const lang = useLang()
@@ -90,19 +83,18 @@ export function StudySessionV2({
 
   const [step, setStep] = useState(initialIndex)
   const [finished, setFinished] = useState(initialStudy?.finished === true)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [recorded, setRecorded] = useState<Set<string>>(
-    () => new Set((interaction?.responses ?? []).map((response) => response.blockId))
+    () => new Set((interaction?.responses ?? []).map((response) => response.blockId)),
   )
-
   const sceneStates = useRef<Record<string, SceneProgress>>({ ...(initialStudy?.scenes ?? {}) })
   const current = blocks[step]
   const rootRef = useRef<HTMLDivElement>(null)
   const onProgressRef = useRef(onProgress)
   onProgressRef.current = onProgress
 
-  const live = useRef({ step, finished, fullscreen, scenes: sceneStates.current })
-  live.current = { step, finished, fullscreen, scenes: sceneStates.current }
-
+  const live = useRef({ step, finished, fullscreen })
+  live.current = { step, finished, fullscreen }
   const restored = useRef(false)
   const scrollReady = useRef(false)
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -119,24 +111,20 @@ export function StudySessionV2({
     const state = live.current
     const block = blocks[state.step]
     if (block === undefined || onProgressRef.current === undefined) return
-    const progressData: StudyProgressInput = {
+    const data: StudyProgressInput = {
       blockId: block.id,
       stepIndex: state.step,
       scrollRatio: scrollRatio(),
       fullscreen: state.fullscreen,
       finished: state.finished,
     }
-    if (Object.keys(state.scenes).length > 0) {
-      progressData.scenes = state.scenes
-    }
-    onProgressRef.current(progressData)
+    if (Object.keys(sceneStates.current).length > 0) data.scenes = { ...sceneStates.current }
+    onProgressRef.current(data)
   }
-  const reportRef = useRef<(() => void) | undefined>(undefined)
+  const reportRef = useRef(report)
   reportRef.current = report
 
   useEffect(() => {
-    // Mark the surface live synchronously so the first progress report is not
-    // lost in tests or in a hidden tab; restore the scroll position on the frame.
     scrollReady.current = false
     restored.current = true
     const frame = requestAnimationFrame(() => {
@@ -159,123 +147,156 @@ export function StudySessionV2({
     if (scrollTimer.current !== null) clearTimeout(scrollTimer.current)
   }, [])
 
+  // Responses arriving from the runtime (reload, another surface) count too.
+  useEffect(() => {
+    if (interaction?.responses === undefined) return
+    setRecorded((previous) => {
+      const next = new Set(previous)
+      for (const response of interaction.responses) next.add(response.blockId)
+      return next.size === previous.size ? previous : next
+    })
+  }, [interaction?.responses])
+
+  const hooked = useMemo<BlockInteraction | undefined>(() => interaction === undefined ? undefined : {
+    ...interaction,
+    onRecorded: (blockId: string) => {
+      interaction.onRecorded?.(blockId)
+      setRecorded((previous) => {
+        if (previous.has(blockId)) return previous
+        const next = new Set(previous)
+        next.add(blockId)
+        return next
+      })
+    },
+    sceneInitial: (blockId: string) => sceneStates.current[blockId],
+    sceneProgress: (blockId: string, progress: SceneProgress) => {
+      sceneStates.current[blockId] = progress
+      reportRef.current()
+    },
+  }, [interaction])
+
   const onScroll = (): void => {
     if (!restored.current) return
     if (scrollTimer.current !== null) clearTimeout(scrollTimer.current)
-    scrollTimer.current = setTimeout(report, 200)
+    scrollTimer.current = setTimeout(() => reportRef.current(), 200)
   }
 
-  const canGoNext = (): boolean => {
-    if (current === undefined) return false
-    if (isInteractive(current) && !recorded.has(current.id)) return false
-    return step < blocks.length - 1
+  if (blocks.length === 0) {
+    return (
+      <div className="dtx-study dtx-study-v2 dtx-study-empty">
+        <div className="dtx-tab-empty">
+          <span className="dtx-tab-empty-icon"><Icon name="book" size={30} /></span>
+          <h2>{text.studyEmpty}</h2>
+          <p>{text.studyEmptyBody}</p>
+          <button type="button" className="dtx-secondary" onClick={onExit}>{text.studyExit}</button>
+        </div>
+      </div>
+    )
   }
 
-  const canGoPrev = (): boolean => step > 0
+  // Without an interaction a practice block is read-only and must not trap the learner.
+  const gated = (block: StoredBlock | undefined): boolean =>
+    interaction !== undefined && block !== undefined && isPractice(block) && !recorded.has(block.id)
+  const canAdvance = !gated(current)
 
+  // A step is reachable if no earlier step is still waiting for an answer.
+  const firstGate = blocks.findIndex((block) => gated(block))
+  const railSteps: StudyRailStep[] = blocks.map((block, index) => ({
+    label: typeLabel(block, lang),
+    practice: isPractice(block),
+    answered: recorded.has(block.id),
+    reachable: firstGate < 0 || index <= firstGate,
+  }))
+
+  const scrollTop = (): void => { if (rootRef.current !== null) rootRef.current.scrollTop = 0 }
+  const goTo = (index: number): void => {
+    if (index < 0 || index >= blocks.length) return
+    if (!railSteps[index]!.reachable) return
+    setStep(index)
+    setSheetOpen(false)
+    scrollTop()
+  }
   const goNext = (): void => {
-    if (!canGoNext()) return
-    setStep((prev) => Math.min(prev + 1, blocks.length - 1))
-    if (rootRef.current) rootRef.current.scrollTop = 0
+    if (!canAdvance) return
+    if (step >= blocks.length - 1) { setFinished(true); return }
+    setStep((value) => value + 1)
+    scrollTop()
   }
-
   const goPrev = (): void => {
-    if (!canGoPrev()) return
-    setStep((prev) => Math.max(prev - 1, 0))
-    if (rootRef.current) rootRef.current.scrollTop = 0
+    if (step === 0) return
+    setStep((value) => value - 1)
+    scrollTop()
   }
 
-  const finish = (): void => {
-    setFinished(true)
-    report()
+  const header = (
+    <header className="dtx-study-v2-header">
+      <button type="button" className="dtx-study-v2-back" onClick={onExit} aria-label={text.studyExit}>
+        <Icon name="arrow-left" size={16} />
+        <span className="dtx-study-v2-back-label">{text.studyExit}</span>
+      </button>
+      <div className="dtx-study-v2-breadcrumb">
+        <span className="dtx-study-v2-eyebrow">{fullscreen ? text.studyFocus : `${text.studyFocus} · ${text.studyHalfScreen}`}</span>
+        <span className="dtx-study-v2-trail">
+          {[courseTitle, moduleTitle, code].filter((part): part is string => typeof part === 'string' && part.length > 0).map((part, index) => (
+            <span key={index} className="dtx-study-v2-crumb">{index > 0 && <span className="dtx-study-v2-sep" aria-hidden="true">/</span>}{part}</span>
+          ))}
+        </span>
+      </div>
+      <div className="dtx-study-v2-header-actions">
+        {onToggleFullscreen !== undefined && (
+          <button type="button" className="dtx-study-v2-icon-btn dtx-study-layout" onClick={onToggleFullscreen} aria-label={fullscreen ? text.studyExitFullscreen : text.studyFullscreen} title={fullscreen ? text.studyExitFullscreen : text.studyFullscreen}>
+            <Icon name={fullscreen ? 'contract' : 'expand'} size={16} />
+            <span className="dtx-study-v2-icon-label">{fullscreen ? text.studyExitFullscreen : text.studyFullscreen}</span>
+          </button>
+        )}
+        {onOpenChat !== undefined && (
+          <button type="button" className="dtx-study-v2-icon-btn" onClick={onOpenChat} aria-label={text.backToChat} title={text.backToChat}>
+            <Icon name="chat" size={16} />
+          </button>
+        )}
+      </div>
+    </header>
+  )
+
+  if (finished) {
+    return (
+      <div className="dtx-study dtx-study-v2" data-fullscreen={fullscreen ? 'true' : undefined}>
+        {header}
+        <div className="dtx-study-v2-scroll" ref={rootRef} onScroll={onScroll}>
+          <div className="dtx-study-v2-complete dtx-study-done">
+            <span className="dtx-study-v2-complete-icon"><Icon name="check" size={28} /></span>
+            <p className="dtx-eyebrow">{text.studyFinishedEyebrow}</p>
+            <h2>{text.studyFinishedTitle}</h2>
+            <p>{text.studyFinishedBody}</p>
+            <div className="dtx-study-facts">
+              <span><b>{blocks.length}</b> {text.studyBlocks}</span>
+              <span><b>{recorded.size}</b> {text.studyAnswered}</span>
+              <span>{text.studyEvidenceKept}</span>
+            </div>
+            <div className="dtx-study-done-actions">
+              <button type="button" className="dtx-primary" onClick={onExit}>{text.studyFinish}</button>
+              {onOpenChat !== undefined && <button type="button" className="dtx-secondary" onClick={onOpenChat}>{text.backToChat}</button>}
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
-
-  useEffect(() => {
-    if (interaction?.responses === undefined) return
-    setRecorded(new Set(interaction.responses.map((r) => r.blockId)))
-  }, [interaction?.responses])
-
-  const onSceneChange = (blockId: string, progress: SceneProgress): void => {
-    sceneStates.current[blockId] = progress
-  }
-
-  const blockInteraction: BlockInteraction | undefined =
-    interaction && current
-      ? ({
-          ...interaction,
-          onSceneChange,
-        } as BlockInteraction)
-      : undefined
-
-  const isLastBlock = step === blocks.length - 1
-  const needsAnswer = current !== undefined && isInteractive(current) && !recorded.has(current.id)
 
   return (
-    <div className="dtx-study dtx-study-v2" data-fullscreen={fullscreen}>
-      {/* Header */}
-      <header className="dtx-study-v2-header">
-        <button type="button" className="dtx-study-v2-back" onClick={onExit}>
-          <Icon name="arrow-left" size={16} />
-          <span>{text.studyExit}</span>
-        </button>
-
-        <div className="dtx-study-v2-breadcrumb">
-          <span className="dtx-study-v2-eyebrow">{fullscreen ? text.studyFocus : `${text.studyFocus} · ${text.studyHalfScreen}`}</span>
-          {courseTitle && <span className="dtx-study-v2-course">{courseTitle}</span>}
-          {moduleTitle && (
-            <>
-              <span className="dtx-study-v2-sep">/</span>
-              <span className="dtx-study-v2-module">{moduleTitle}</span>
-            </>
-          )}
-          {code && (
-            <>
-              <span className="dtx-study-v2-sep">/</span>
-              <span className="dtx-study-v2-code">{code}</span>
-            </>
-          )}
-        </div>
-
-        <div className="dtx-study-v2-header-actions">
-          {onToggleFullscreen && (
-            <button
-              type="button"
-              className="dtx-study-v2-icon-btn"
-              onClick={onToggleFullscreen}
-              aria-label={fullscreen ? text.studyExitFullscreen : text.studyFullscreen}
-            >
-              <Icon name={fullscreen ? 'contract' : 'expand'} size={16} />
-            </button>
-          )}
-          {onOpenChat && (
-            <button type="button" className="dtx-study-v2-icon-btn" onClick={onOpenChat} aria-label={text.backToChat}>
-              <Icon name="book" size={16} />
-            </button>
-          )}
-        </div>
-      </header>
-
-      {/* Progress indicator */}
-      <div className="dtx-study-v2-progress-track">
+    <div className="dtx-study dtx-study-v2" data-fullscreen={fullscreen ? 'true' : undefined}>
+      {header}
+      <div className="dtx-study-v2-progress-track" aria-hidden="true">
         <div className="dtx-study-v2-progress-fill" style={{ width: `${((step + 1) / blocks.length) * 100}%` }} />
       </div>
 
-      {/* Direction C layout: rail + main content */}
       <div className="dtx-study-v2-layout">
-        {/* Step navigator rail (desktop only) */}
-        <StudyRail
-          currentStep={step + 1}
-          totalSteps={blocks.length}
-          onSelectStep={(newStep) => {
-            setStep(newStep - 1)
-            if (rootRef.current) rootRef.current.scrollTop = 0
-          }}
-          lessonTitle={title}
-        />
+        <aside className="dtx-study-v2-rail-wrap">
+          <StudyRail steps={railSteps} current={step} onSelect={goTo} lessonTitle={title} />
+        </aside>
 
-        {/* Main scrollable content area */}
         <div className="dtx-study-v2-scroll" ref={rootRef} onScroll={onScroll}>
-          <div className="dtx-study-v2-content">
+          <main className="dtx-study-v2-content">
             <div className="dtx-study-v2-lesson-title">
               <p className="dtx-study-v2-stepbar">
                 <span>{text.studyStep(step + 1, blocks.length)}</span>
@@ -283,38 +304,39 @@ export function StudySessionV2({
               </p>
               <h1>{title}</h1>
             </div>
-
-            {current !== undefined ? (
-              <div className="dtx-study-v2-block dtx-study-card">
-                <LessonBody blocks={[current] as readonly StoredBlock[]} interaction={blockInteraction} />
-              </div>
-            ) : null}
-
-            {finished && isLastBlock && (
-              <div className="dtx-study-v2-complete">
-                <div className="dtx-study-v2-complete-icon">
-                  <Icon name="check" size={32} />
-                </div>
-                <h2>{text.studyFinishedTitle}</h2>
-                <p>{text.studyFinishedBody}</p>
-                <button type="button" className="dtx-primary" onClick={onExit}>
-                  {text.studyFinish}
-                </button>
-              </div>
+            {current !== undefined && (
+              <article className="dtx-study-v2-block dtx-study-card" aria-live="polite">
+                <LessonBody key={current.id} blocks={[current]} interaction={hooked} />
+              </article>
             )}
-          </div>
+            {current !== undefined && isKnownBlock(current) && current.type === 'check' && onOpenChat !== undefined && (
+              <button type="button" className="dtx-secondary dtx-study-chat" onClick={onOpenChat}>{text.studyOpenChat}</button>
+            )}
+          </main>
         </div>
       </div>
 
-      {/* Direction C navigation footer */}
       <StudyNavFooter
         currentStep={step + 1}
         totalSteps={blocks.length}
+        stepLabel={current === undefined ? undefined : typeLabel(current, lang)}
         onPrevious={goPrev}
         onNext={goNext}
-        onContinue={!finished && isLastBlock ? finish : undefined}
-        hasInteractive={!needsAnswer || finished}
+        onFinish={goNext}
+        canAdvance={canAdvance}
+        onOpenSteps={() => setSheetOpen(true)}
       />
+
+      {sheetOpen && (
+        <div className="dtx-study-sheet" role="dialog" aria-modal="true" aria-label={text.studySteps}>
+          <button type="button" className="dtx-study-sheet-scrim" aria-label={text.studyExit} onClick={() => setSheetOpen(false)} />
+          <div className="dtx-study-sheet-panel">
+            <div className="dtx-study-sheet-grip" aria-hidden="true" />
+            <button type="button" className="dtx-study-sheet-close" onClick={() => setSheetOpen(false)} aria-label="Close"><Icon name="close" size={16} /></button>
+            <StudyRail steps={railSteps} current={step} onSelect={goTo} lessonTitle={title} variant="sheet" />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
