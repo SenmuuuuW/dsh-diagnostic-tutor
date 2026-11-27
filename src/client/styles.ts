@@ -39,7 +39,8 @@ const CSS = `/* The tokens are declared on every root the plugin renders: the pa
 .dt-root,
 .dt-tab,
 .dtx-map,
-.dtx-tab {
+.dtx-tab,
+.dtx-study {
   /* Token names verified against the shipped design system
      (packages/client/ui-theme/src/styles/design-platform.css). Three of the
      earlier names did not exist (bg-elevated, bg-sunken, border-secondary,
@@ -192,7 +193,8 @@ body[data-ds-dark-theme] .dt-root-wrap,
 body[data-ds-dark-theme] .dt-root,
 body[data-ds-dark-theme] .dt-tab,
 body[data-ds-dark-theme] .dtx-map,
-body[data-ds-dark-theme] .dtx-tab {
+body[data-ds-dark-theme] .dtx-tab,
+body[data-ds-dark-theme] .dtx-study {
   --dt-brand: #6a84ff;
   --dt-brand-ink: #8fa4ff;
   --dt-brand-soft: color-mix(in srgb, var(--dt-brand) 14%, var(--dt-bg));

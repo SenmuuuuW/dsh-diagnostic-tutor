@@ -1,0 +1,157 @@
+{
+  "base": "http://127.0.0.1:8391",
+  "report": [
+    {
+      "name": "study-1440",
+      "vh": 900,
+      "overflowX": false,
+      "footer": {
+        "top": 835,
+        "bottom": 900,
+        "width": 1440,
+        "visible": true
+      },
+      "rail": {
+        "top": 106,
+        "bottom": 835,
+        "width": 256,
+        "visible": true
+      },
+      "sheetToggle": {
+        "top": 0,
+        "bottom": 0,
+        "width": 0,
+        "visible": false
+      },
+      "smallTargets": 2
+    },
+    {
+      "name": "study-900",
+      "vh": 900,
+      "overflowX": false,
+      "footer": {
+        "top": 835,
+        "bottom": 900,
+        "width": 900,
+        "visible": true
+      },
+      "rail": {
+        "top": 0,
+        "bottom": 0,
+        "width": 0,
+        "visible": false
+      },
+      "sheetToggle": {
+        "top": 850,
+        "bottom": 886,
+        "width": 108,
+        "visible": true
+      },
+      "smallTargets": 2
+    },
+    {
+      "name": "study-400",
+      "vh": 820,
+      "overflowX": false,
+      "footer": {
+        "top": 755,
+        "bottom": 820,
+        "width": 400,
+        "visible": true
+      },
+      "rail": {
+        "top": 0,
+        "bottom": 0,
+        "width": 0,
+        "visible": false
+      },
+      "sheetToggle": {
+        "top": 770,
+        "bottom": 806,
+        "width": 108,
+        "visible": true
+      },
+      "smallTargets": 2
+    },
+    {
+      "name": "study-1440-dark",
+      "vh": 900,
+      "overflowX": false,
+      "footer": {
+        "top": 835,
+        "bottom": 900,
+        "width": 1440,
+        "visible": true
+      },
+      "rail": {
+        "top": 106,
+        "bottom": 835,
+        "width": 256,
+        "visible": true
+      },
+      "sheetToggle": {
+        "top": 0,
+        "bottom": 0,
+        "width": 0,
+        "visible": false
+      },
+      "smallTargets": 2
+    },
+    {
+      "name": "study-400-sheet",
+      "sheet": true,
+      "vh": 820,
+      "overflowX": false,
+      "footer": {
+        "top": 755,
+        "bottom": 820,
+        "width": 400,
+        "visible": true
+      },
+      "rail": {
+        "top": 0,
+        "bottom": 0,
+        "width": 0,
+        "visible": false
+      },
+      "sheetToggle": {
+        "top": 770,
+        "bottom": 806,
+        "width": 106,
+        "visible": true
+      },
+      "smallTargets": 0
+    },
+    {
+      "name": "course-1440",
+      "overflowX": false,
+      "title": "Today"
+    },
+    {
+      "name": "course-400",
+      "overflowX": false,
+      "title": "Today"
+    },
+    {
+      "name": "home-1440",
+      "overflowX": false,
+      "title": "Today"
+    },
+    {
+      "name": "home-400",
+      "overflowX": false,
+      "title": "Today"
+    },
+    {
+      "name": "knowledge-1440",
+      "clicked": false,
+      "overflowX": false
+    },
+    {
+      "name": "insights-1440",
+      "clicked": false,
+      "overflowX": false
+    }
+  ],
+  "errors": []
+}

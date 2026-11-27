@@ -901,7 +901,7 @@ textarea.dtx-input { resize:vertical; min-height:78px; line-height:1.6; }
 }
 
 /* Interactive blocks: slider + step-through */
-.dt-block-slider, .dt-block-steps { padding:14px; border:1px solid var(--dt-border,#e5e7eb); border-radius:10px; background:#fbfcff; }
+.dt-block-slider, .dt-block-steps { padding:14px; border:1px solid var(--dt-border,#e5e7eb); border-radius:10px; background:var(--dt-surface,#fbfcff); }
 .dt-slider-prompt { margin:8px 0 0; color:var(--dt-muted,#6b7280); font-size:11.5px; line-height:1.6; }
 .dt-slider-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
 .dt-slider-head code { color:var(--dt-muted,#6b7280); font-size:10.5px; }
@@ -909,15 +909,15 @@ textarea.dtx-input { resize:vertical; min-height:78px; line-height:1.6; }
 .dt-slider-range { width:100%; margin:12px 0 2px; accent-color:var(--dt-brand,#2563eb); }
 .dt-slider-chart { display:block; width:100%; height:auto; margin:5px 0 2px; }
 .dt-slider-chart text { font-family:var(--sans); font-size:8px; fill:#9aa2b0; }
-.dt-steps-frame { margin-top:11px; padding:13px 14px; border:1px solid #e8ebf2; border-radius:8px; background:#fff; min-height:120px; }
+.dt-steps-frame { margin-top:11px; padding:13px 14px; border:1px solid var(--dt-border,#e8ebf2); border-radius:8px; background:var(--dt-bg,#fff); color:var(--dt-text,#1c1f23); min-height:120px; }
 .dt-steps-count { margin:0 0 6px; color:var(--dt-muted,#6b7280); font-size:9.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
 .dt-steps-title { margin:0 0 7px; font-family:var(--sans); font-size:14px; font-weight:650; }
 .dt-steps-controls { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:10px; }
-.dt-steps-controls button { min-height:28px; padding:0 9px; border:1px solid #d7dbe2; border-radius:7px; background:#fff; color:#374151; font-size:10px !important; }
-.dt-steps-controls button:hover:not(:disabled) { border-color:#b8c2d2; background:#f8fafc; }
+.dt-steps-controls button { min-height:28px; padding:0 9px; border:1px solid var(--dt-border-strong,#d7dbe2); border-radius:7px; background:var(--dt-bg,#fff); color:var(--dt-text,#374151); font-size:10px !important; }
+.dt-steps-controls button:hover:not(:disabled) { border-color:var(--dt-brand-line,#b8c2d2); background:var(--dt-surface,#f8fafc); }
 .dt-steps-controls button:disabled { opacity:.45; cursor:default; }
 .dt-steps-dots { display:flex; gap:4px; align-items:center; }
-.dt-steps-dots i { display:block; width:16px; height:3px; border-radius:3px; background:#dfe3ec; }
+.dt-steps-dots i { display:block; width:16px; height:3px; border-radius:3px; background:var(--dt-border,#dfe3ec); }
 .dt-steps-dots i[data-on] { background:var(--dt-brand,#2563eb); }
 @media (max-width:520px) {
   .dt-slider-head { align-items:flex-start; flex-direction:column; gap:4px; }
@@ -925,10 +925,10 @@ textarea.dtx-input { resize:vertical; min-height:78px; line-height:1.6; }
 }
 
 /* Safe inline SVG figure block */
-.dt-block-figure { padding:14px; border:1px solid var(--dt-border,#e5e7eb); border-radius:10px; background:#fbfcff; }
+.dt-block-figure { padding:14px; border:1px solid var(--dt-border,#e5e7eb); border-radius:10px; background:var(--dt-surface,#fbfcff); }
 .dt-figure-canvas { margin-top:10px; padding:10px; border-radius:8px; background:#fff; border:1px solid #eef0f4; overflow:hidden; }
 .dt-figure-canvas svg { display:block; width:100%; height:auto; max-height:360px; }
-.dt-block-image { padding:14px; border:1px solid var(--dt-border,#e5e7eb); border-radius:10px; background:#fbfcff; }
+.dt-block-image { padding:14px; border:1px solid var(--dt-border,#e5e7eb); border-radius:10px; background:var(--dt-surface,#fbfcff); }
 .dt-image { display:block; width:100%; height:auto; max-height:420px; object-fit:contain; margin-top:10px; border-radius:8px; background:#fff; border:1px solid #eef0f4; }
 .dt-figure-fade svg { animation:dt-figure-fade .7s ease both; }
 .dt-figure-pulse svg { animation:dt-figure-pulse 1.8s ease-in-out infinite; }
@@ -1034,7 +1034,7 @@ textarea.dtx-input { resize:vertical; min-height:78px; line-height:1.6; }
 .dt-scene-head { display:flex; align-items:baseline; gap:9px; padding:11px 13px 8px; }
 .dt-scene-eyebrow { font-size:10px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--dt-muted,#6b7280); }
 .dt-scene-title { font-size:13px; font-weight:650; color:var(--dt-text,#111827); }
-.dt-scene-stage { background:#fbfcff; padding:8px 10px; }
+.dt-scene-stage { background:var(--dt-surface,#fbfcff); padding:8px 10px; }
 .dt-scene-svg { display:block; width:100%; height:auto; max-height:430px; }
 .dt-scene-controls { display:flex; align-items:center; gap:6px; padding:8px 12px; border-top:1px solid var(--dt-border,#eef0f4); flex-wrap:wrap; }
 .dt-scene-controls button { font:inherit; font-size:11px; border:1px solid var(--dt-border,#dfe3ea); border-radius:7px; background:var(--dt-bg,#fff); color:var(--dt-text,#111827); padding:5px 8px; cursor:pointer; }

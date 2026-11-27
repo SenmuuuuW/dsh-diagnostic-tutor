@@ -1,8 +1,11 @@
 /** v1.2 Interactive Study Styles — focused learning canvas */
 export const STUDY_V2_CSS = `
 /* ---------- v1.2 Interactive Study ---------- */
-.dtx-study-v2 {
-  height: 100vh;
+.dtx-study.dtx-study-v2 {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--dt-bg, #ffffff);
@@ -37,10 +40,15 @@ export const STUDY_V2_CSS = `
 }
 
 .dtx-study-v2-back {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+  padding: 0 10px;
+  font-size: 13px;
+  min-width: 32px;
   height: 32px;
   border: none;
   border-radius: var(--dt-radius, 10px);
@@ -89,10 +97,15 @@ export const STUDY_V2_CSS = `
 }
 
 .dtx-study-v2-icon-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+  padding: 0 8px;
+  font-size: 13px;
+  min-width: 32px;
   height: 32px;
   border: none;
   border-radius: var(--dt-radius, 10px);
@@ -372,7 +385,10 @@ export const STUDY_V2_CSS = `
   background: var(--dt-bg, #fff); color: var(--dt-text, #1c1f23);
   font: inherit; font-size: 13px; font-weight: 550; cursor: pointer;
 }
-.dtx-study-nav-footer-btn.dtx-primary { border-color: transparent; }
+.dtx-study-nav-footer-btn.dtx-primary { border-color: var(--dt-accent, #111827); background: var(--dt-accent, #111827); color: var(--dt-on-accent, #fff); }
+.dtx-study-v2-stepbar { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 12px; color: var(--dt-muted, #6b7280); }
+.dtx-study-v2-stepbar span + span { padding-left: 10px; border-left: 1px solid var(--dt-border, #e3e6ea); }
+.dtx-study-v2-header button { font-size: 13px; }
 .dtx-study-nav-footer-btn:disabled { opacity: .45; cursor: not-allowed; }
 .dtx-study-nav-footer-btn:focus-visible { outline: 2px solid var(--dt-focus-ring, var(--dt-brand, #4d6bfe)); outline-offset: 2px; }
 .dtx-study-nav-footer-progress { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--dt-muted, #6b7280); }
