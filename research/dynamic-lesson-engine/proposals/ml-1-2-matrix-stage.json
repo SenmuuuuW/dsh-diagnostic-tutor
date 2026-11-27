@@ -1,0 +1,598 @@
+{
+  "id": "proposal-ml-1-2-matrix-stage",
+  "title": "Matrix-vector prediction shapes (ML 1.2)",
+  "status": "proposal-not-approved",
+  "spec": {
+    "version": "0.1",
+    "viewport": {
+      "width": 880,
+      "height": 400,
+      "background": "#ffffff"
+    },
+    "metadata": {
+      "title": "Matrix-vector prediction shapes",
+      "subject": "Machine Learning / linear algebra",
+      "objective": "See each prediction as one row of X dotted with w, and see that Xw needs len(w) = number of columns of X.",
+      "learner": "Knows vectors; unsure which matrix dimensions must agree",
+      "misconceptions": [
+        "Any length of w works with X",
+        "Xw produces one number for the whole matrix"
+      ],
+      "expectedUnderstanding": [
+        "A 4 × 3 X needs 3 weights and gives 4 predictions",
+        "Changing one weight changes every row that has a nonzero feature in that column"
+      ]
+    },
+    "properties": [
+      {
+        "id": "w1",
+        "label": "w1",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "default": 0.5
+      },
+      {
+        "id": "w2",
+        "label": "w2",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "default": -1
+      },
+      {
+        "id": "w3",
+        "label": "w3",
+        "min": -2,
+        "max": 2,
+        "step": 0.1,
+        "default": 2
+      },
+      {
+        "id": "row",
+        "label": "row of X",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "id": "wlen",
+        "label": "length of w",
+        "min": 2,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      }
+    ],
+    "primitives": [
+      {
+        "id": "title",
+        "type": "text",
+        "x": 40,
+        "y": 36,
+        "text": "Prediction = X · w  (one output per row of X)",
+        "fontSize": 16,
+        "fill": "#111827"
+      },
+      {
+        "id": "x-label",
+        "type": "text",
+        "x": 40,
+        "y": 72,
+        "text": "X  (4 × 3 features)",
+        "fontSize": 13,
+        "fill": "#374151"
+      },
+      {
+        "id": "row-highlight",
+        "type": "rect",
+        "x": 40,
+        "y": {
+          "expr": "86 + (row - 1) * 44"
+        },
+        "width": 190,
+        "height": 36,
+        "rx": 8,
+        "fill": "#c7d2fe",
+        "stroke": "#6366f1",
+        "strokeWidth": 1.5
+      },
+      {
+        "id": "x-0-0",
+        "type": "text",
+        "x": 72,
+        "y": 110,
+        "text": "2",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-0-1",
+        "type": "text",
+        "x": 128,
+        "y": 110,
+        "text": "1",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-0-2",
+        "type": "text",
+        "x": 184,
+        "y": 110,
+        "text": "3",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-1-0",
+        "type": "text",
+        "x": 72,
+        "y": 154,
+        "text": "1",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-1-1",
+        "type": "text",
+        "x": 128,
+        "y": 154,
+        "text": "0",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-1-2",
+        "type": "text",
+        "x": 184,
+        "y": 154,
+        "text": "2",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-2-0",
+        "type": "text",
+        "x": 72,
+        "y": 198,
+        "text": "0",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-2-1",
+        "type": "text",
+        "x": 128,
+        "y": 198,
+        "text": "2",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-2-2",
+        "type": "text",
+        "x": 184,
+        "y": 198,
+        "text": "1",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-3-0",
+        "type": "text",
+        "x": 72,
+        "y": 242,
+        "text": "3",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-3-1",
+        "type": "text",
+        "x": 128,
+        "y": 242,
+        "text": "1",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "x-3-2",
+        "type": "text",
+        "x": 184,
+        "y": 242,
+        "text": "0",
+        "fontSize": 15,
+        "fill": "#1f2937",
+        "anchor": "middle"
+      },
+      {
+        "id": "w-label",
+        "type": "text",
+        "x": 300,
+        "y": 72,
+        "text": "w  (weights)",
+        "fontSize": 13,
+        "fill": "#374151"
+      },
+      {
+        "id": "w-axis",
+        "type": "line",
+        "x1": 360,
+        "y1": 86,
+        "x2": 360,
+        "y2": 262,
+        "stroke": "#9ca3af",
+        "strokeWidth": 1
+      },
+      {
+        "id": "w-name-0",
+        "type": "text",
+        "x": 300,
+        "y": 110,
+        "text": "w1",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": 1
+      },
+      {
+        "id": "w-bar-0",
+        "type": "rect",
+        "x": {
+          "expr": "360 + min(0, w1) * 24"
+        },
+        "y": 96,
+        "width": {
+          "expr": "abs(w1) * 24 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#2563eb",
+        "opacity": 1
+      },
+      {
+        "id": "w-name-1",
+        "type": "text",
+        "x": 300,
+        "y": 154,
+        "text": "w2",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": 1
+      },
+      {
+        "id": "w-bar-1",
+        "type": "rect",
+        "x": {
+          "expr": "360 + min(0, w2) * 24"
+        },
+        "y": 140,
+        "width": {
+          "expr": "abs(w2) * 24 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#2563eb",
+        "opacity": 1
+      },
+      {
+        "id": "w-name-2",
+        "type": "text",
+        "x": 300,
+        "y": 198,
+        "text": "w3",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": {
+          "expr": "min(1, max(0, wlen - 2))"
+        }
+      },
+      {
+        "id": "w-bar-2",
+        "type": "rect",
+        "x": {
+          "expr": "360 + min(0, w3) * 24"
+        },
+        "y": 184,
+        "width": {
+          "expr": "abs(w3) * 24 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#2563eb",
+        "opacity": {
+          "expr": "min(1, max(0, wlen - 2))"
+        }
+      },
+      {
+        "id": "w-name-3",
+        "type": "text",
+        "x": 300,
+        "y": 242,
+        "text": "w4 (extra)",
+        "fontSize": 13,
+        "fill": "#b91c1c",
+        "opacity": {
+          "expr": "max(0, wlen - 3)"
+        }
+      },
+      {
+        "id": "w-bar-3",
+        "type": "rect",
+        "x": 360,
+        "y": 228,
+        "width": 24,
+        "height": 20,
+        "rx": 3,
+        "fill": "#fca5a5",
+        "opacity": {
+          "expr": "max(0, wlen - 3)"
+        }
+      },
+      {
+        "id": "y-label",
+        "type": "text",
+        "x": 520,
+        "y": 72,
+        "text": "Xw  (4 predictions)",
+        "fontSize": 13,
+        "fill": "#374151",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-axis",
+        "type": "line",
+        "x1": 660,
+        "y1": 86,
+        "x2": 660,
+        "y2": 262,
+        "stroke": "#9ca3af",
+        "strokeWidth": 1,
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-name-0",
+        "type": "text",
+        "x": 520,
+        "y": 110,
+        "text": "row 1",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-bar-0",
+        "type": "rect",
+        "x": {
+          "expr": "660 + min(0, 2 * w1 + 1 * w2 + 3 * w3) * 9"
+        },
+        "y": 96,
+        "width": {
+          "expr": "abs(2 * w1 + 1 * w2 + 3 * w3) * 9 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#059669",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-name-1",
+        "type": "text",
+        "x": 520,
+        "y": 154,
+        "text": "row 2",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-bar-1",
+        "type": "rect",
+        "x": {
+          "expr": "660 + min(0, 1 * w1 + 0 * w2 + 2 * w3) * 9"
+        },
+        "y": 140,
+        "width": {
+          "expr": "abs(1 * w1 + 0 * w2 + 2 * w3) * 9 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#059669",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-name-2",
+        "type": "text",
+        "x": 520,
+        "y": 198,
+        "text": "row 3",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-bar-2",
+        "type": "rect",
+        "x": {
+          "expr": "660 + min(0, 0 * w1 + 2 * w2 + 1 * w3) * 9"
+        },
+        "y": 184,
+        "width": {
+          "expr": "abs(0 * w1 + 2 * w2 + 1 * w3) * 9 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#059669",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-name-3",
+        "type": "text",
+        "x": 520,
+        "y": 242,
+        "text": "row 4",
+        "fontSize": 13,
+        "fill": "#1f2937",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-bar-3",
+        "type": "rect",
+        "x": {
+          "expr": "660 + min(0, 3 * w1 + 1 * w2 + 0 * w3) * 9"
+        },
+        "y": 228,
+        "width": {
+          "expr": "abs(3 * w1 + 1 * w2 + 0 * w3) * 9 + 0.5"
+        },
+        "height": 20,
+        "rx": 3,
+        "fill": "#059669",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "y-row-marker",
+        "type": "circle",
+        "cx": 590,
+        "cy": {
+          "expr": "104 + (row - 1) * 44"
+        },
+        "r": 5,
+        "fill": "#6366f1",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "shape-ok",
+        "type": "text",
+        "x": 40,
+        "y": 296,
+        "text": "Shapes agree: (4 × 3) · (3) → (4). Each output is one row of X dotted with w.",
+        "fontSize": 13,
+        "fill": "#065f46",
+        "opacity": {
+          "expr": "max(0, 1 - abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "mismatch-box",
+        "type": "rect",
+        "x": 32,
+        "y": 312,
+        "width": 816,
+        "height": 64,
+        "rx": 10,
+        "fill": "#fecaca",
+        "stroke": "#dc2626",
+        "strokeWidth": 1.5,
+        "opacity": {
+          "expr": "min(1, abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "mismatch-1",
+        "type": "text",
+        "x": 48,
+        "y": 338,
+        "text": "Shape mismatch: X has 3 columns, but w does not have length 3.",
+        "fontSize": 13,
+        "fill": "#991b1b",
+        "opacity": {
+          "expr": "min(1, abs(wlen - 3))"
+        }
+      },
+      {
+        "id": "mismatch-2",
+        "type": "text",
+        "x": 48,
+        "y": 362,
+        "text": "Xw is undefined. Repair: make w length 3 (one weight per feature).",
+        "fontSize": 13,
+        "fill": "#991b1b",
+        "opacity": {
+          "expr": "min(1, abs(wlen - 3))"
+        }
+      }
+    ],
+    "timeline": {
+      "duration": 1,
+      "tracks": []
+    },
+    "controls": [
+      {
+        "id": "w1-control",
+        "kind": "slider",
+        "propertyId": "w1",
+        "label": "weight w1"
+      },
+      {
+        "id": "w2-control",
+        "kind": "slider",
+        "propertyId": "w2",
+        "label": "weight w2"
+      },
+      {
+        "id": "w3-control",
+        "kind": "slider",
+        "propertyId": "w3",
+        "label": "weight w3"
+      },
+      {
+        "id": "row-control",
+        "kind": "slider",
+        "propertyId": "row",
+        "label": "highlight row"
+      },
+      {
+        "id": "wlen-control",
+        "kind": "slider",
+        "propertyId": "wlen",
+        "label": "length of w (mismatch test)"
+      }
+    ],
+    "checkpoints": [],
+    "narration": [],
+    "fallback": {
+      "text": "A 4 × 3 matrix X, a weight vector w of length 3, and four prediction bars Xw."
+    },
+    "accessibility": {
+      "alt": "Matrix X with a highlighted row, three weight bars, four prediction bars, and a shape-mismatch warning when w has the wrong length",
+      "reducedMotion": "static",
+      "keyboard": true
+    }
+  },
+  "fallback": "X is a 4 × 3 feature matrix with rows [2,1,3], [1,0,2], [0,2,1], [3,1,0]. With weights w = [0.5, -1, 2], each prediction is one row dotted with w: row 1 gives 2×0.5 + 1×(−1) + 3×2 = 6. Xw has 4 outputs. If w has 2 or 4 entries the product is undefined, because w needs one weight per column of X."
+}
