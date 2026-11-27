@@ -269,11 +269,15 @@ export const COURSE_V2_CSS = `
   height: 24px;
   border-radius: var(--dt-radius-sm, 6px);
   background: var(--dt-surface, #f7f8fa);
+  border: 1.5px solid var(--dt-border-strong, #c5c9d0);
+  box-sizing: border-box;
   flex-shrink: 0;
   margin-top: 2px;
 }
+.dtx-course-v2-lesson[data-status="current"] .dtx-course-v2-lesson-state { border-color: var(--dt-brand, #4d6bfe); }
 
 .dtx-course-v2-lesson[data-status="completed"] .dtx-course-v2-lesson-state {
+  border-color: var(--dt-brand, #4d6bfe);
   background: var(--dt-brand, #4d6bfe);
   color: var(--dt-on-accent, #ffffff);
 }
@@ -378,7 +382,7 @@ export const COURSE_V2_CSS = `
 .dtx-course-v2-tab:focus-visible { outline: 2px solid var(--dt-brand, #4d6bfe); outline-offset: 1px; }
 .dtx-course-v2-tab-active { background: var(--dt-bg, #fff); border-color: var(--dt-border, #e3e6ea); color: var(--dt-text, #1c1f23); box-shadow: 0 1px 2px rgba(17, 24, 39, .05); }
 @media (max-width: 640px) {
-  .dtx-course-v2-tabs { width: 100%; }
-  .dtx-course-v2-tab { flex: 1; padding: 0 8px; font-size: 12px; min-height: 40px; }
+  .dtx-course-v2-tabs { width: 100%; overflow: visible; }
+  .dtx-course-v2-tab { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 12px; min-height: 44px; white-space: normal; line-height: 1.25; }
 }
 `

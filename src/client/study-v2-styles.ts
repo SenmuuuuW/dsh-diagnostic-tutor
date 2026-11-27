@@ -86,7 +86,8 @@ export const STUDY_V2_CSS = `
 }
 
 .dtx-study-v2-sep {
-  color: var(--dt-border-strong, #c5c9d0);
+  color: var(--dt-muted, #6b7280);
+  padding: 0 6px;
   flex-shrink: 0;
 }
 
