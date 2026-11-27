@@ -123,34 +123,178 @@
       "smallTargets": 0
     },
     {
-      "name": "course-1440",
-      "overflowX": false,
-      "title": "Today"
-    },
-    {
-      "name": "course-400",
-      "overflowX": false,
-      "title": "Today"
-    },
-    {
       "name": "home-1440",
+      "clicked": [],
       "overflowX": false,
-      "title": "Today"
+      "heading": [
+        "Today",
+        "Vectors, matrices, and prediction shapes",
+        "My courses"
+      ]
     },
     {
       "name": "home-400",
+      "clicked": [],
       "overflowX": false,
-      "title": "Today"
+      "heading": [
+        "Today",
+        "Vectors, matrices, and prediction shapes",
+        "My courses"
+      ]
+    },
+    {
+      "name": "home-1440-dark",
+      "clicked": [],
+      "overflowX": false,
+      "heading": [
+        "Today",
+        "Vectors, matrices, and prediction shapes",
+        "My courses"
+      ]
+    },
+    {
+      "name": "course-1440",
+      "clicked": [
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Machine Learning",
+        "Route v1",
+        "Course information"
+      ]
+    },
+    {
+      "name": "course-400",
+      "clicked": [
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Machine Learning",
+        "Route v1",
+        "Course information"
+      ]
+    },
+    {
+      "name": "course-1440-dark",
+      "clicked": [
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Machine Learning",
+        "Route v1",
+        "Course information"
+      ]
     },
     {
       "name": "knowledge-1440",
-      "clicked": false,
-      "overflowX": false
+      "clicked": [
+        true,
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Knowledge & evidence",
+        "Knowledge (9)",
+        "Linear Algebra"
+      ]
+    },
+    {
+      "name": "knowledge-400",
+      "clicked": [
+        true,
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Knowledge & evidence",
+        "Knowledge (9)",
+        "Linear Algebra"
+      ]
+    },
+    {
+      "name": "knowledge-1440-dark",
+      "clicked": [
+        true,
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Knowledge & evidence",
+        "Knowledge (9)",
+        "Linear Algebra"
+      ]
     },
     {
       "name": "insights-1440",
-      "clicked": false,
-      "overflowX": false
+      "clicked": [
+        true,
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Learning insights",
+        "Review",
+        "Evidence"
+      ]
+    },
+    {
+      "name": "insights-400",
+      "clicked": [
+        true,
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Learning insights",
+        "Review",
+        "Evidence"
+      ]
+    },
+    {
+      "name": "insights-1440-dark",
+      "clicked": [
+        true,
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Learning insights",
+        "Review",
+        "Evidence"
+      ]
+    },
+    {
+      "name": "review-1440",
+      "clicked": [
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Review"
+      ]
+    },
+    {
+      "name": "review-400",
+      "clicked": [
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Review"
+      ]
+    },
+    {
+      "name": "review-1440-dark",
+      "clicked": [
+        true
+      ],
+      "overflowX": false,
+      "heading": [
+        "Review"
+      ]
     }
   ],
   "errors": []

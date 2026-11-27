@@ -112,6 +112,7 @@ export const HOME_V2_CSS = `
 }
 
 /* Grid Layout */
+.dtx-home-v2-continue + .dtx-home-v2-grid { margin-top: var(--dt-space-6, 24px); }
 .dtx-home-v2-grid {
   display: grid;
   grid-template-columns: 1fr 320px;

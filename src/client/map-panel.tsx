@@ -337,8 +337,8 @@ export function LearningMapPanel({
           <span className="dtx-topbar-project">{overview.course.title}</span>
         </div>
         <div className="dtx-topbar-actions">
-          {(page === 'knowledge' || page === 'review' || page === 'insights') && <button type="button" className="dtx-back" onClick={() => setPage(secondaryFrom)}><Icon name="arrow-left" size={16} /><span>{secondaryFrom === 'home' ? text.tabToday : text.tabCourse}</span></button>}
-          {onOpenChat !== undefined && <button type="button" className="dtx-back" onClick={onOpenChat}><Icon name="arrow-left" size={16} /><span>{text.backToChat}</span></button>}
+          {(page === 'knowledge' || page === 'review' || page === 'insights') && <button type="button" className="dtx-back" aria-label={secondaryFrom === 'home' ? text.tabToday : text.tabCourse} title={secondaryFrom === 'home' ? text.tabToday : text.tabCourse} onClick={() => setPage(secondaryFrom)}><Icon name="arrow-left" size={16} /><span>{secondaryFrom === 'home' ? text.tabToday : text.tabCourse}</span></button>}
+          {onOpenChat !== undefined && <button type="button" className="dtx-back" aria-label={text.backToChat} title={text.backToChat} onClick={onOpenChat}><Icon name="chat" size={16} /><span>{text.backToChat}</span></button>}
           <LanguageToggle />
         </div>
       </header>

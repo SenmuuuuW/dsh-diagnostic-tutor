@@ -760,7 +760,7 @@ textarea.dtx-input { resize:vertical; min-height:78px; line-height:1.6; }
 }
 
 /* ---------- reference visual pass: compact learning workspace ---------- */
-.dtx-map, .dtx-home, .dtx-course { --dt-sunken:#f4f6f8; --dt-bg:#fff; --dt-surface:#f7f8fa; --dt-text:#111827; --dt-muted:#6b7280; --dt-border:#e5e7eb; --dt-border-strong:#d7dbe2; --dt-brand:#2563eb; --dt-brand-ink:#1d4ed8; }
+body:not([data-ds-dark-theme]) :is(.dtx-map, .dtx-home, .dtx-course) { --dt-sunken:#f4f6f8; --dt-bg:#fff; --dt-surface:#f7f8fa; --dt-text:#111827; --dt-muted:#6b7280; --dt-border:#e5e7eb; --dt-border-strong:#d7dbe2; --dt-brand:#2563eb; --dt-brand-ink:#1d4ed8; }
 .dtx-topbar { height:56px; padding:0 28px; }
 .dtx-topbar-page { font-size:15px; font-weight:650; letter-spacing:-.015em; }
 .dtx-topbar-project { font-size:13px; }

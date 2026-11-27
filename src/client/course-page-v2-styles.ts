@@ -370,4 +370,15 @@ export const COURSE_V2_CSS = `
     transition: none !important;
   }
 }
+
+/* Course sub-tabs (Direction C segmented navigation) */
+.dtx-course-v2-tabs { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border: 1px solid var(--dt-border, #e3e6ea); border-radius: 12px; background: var(--dt-surface, #f7f8fa); width: fit-content; max-width: 100%; overflow-x: auto; }
+.dtx-course-v2-tab { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--dt-muted, #6b7280); font: inherit; font-size: 13px; font-weight: 550; white-space: nowrap; cursor: pointer; }
+.dtx-course-v2-tab:hover { color: var(--dt-text, #1c1f23); }
+.dtx-course-v2-tab:focus-visible { outline: 2px solid var(--dt-brand, #4d6bfe); outline-offset: 1px; }
+.dtx-course-v2-tab-active { background: var(--dt-bg, #fff); border-color: var(--dt-border, #e3e6ea); color: var(--dt-text, #1c1f23); box-shadow: 0 1px 2px rgba(17, 24, 39, .05); }
+@media (max-width: 640px) {
+  .dtx-course-v2-tabs { width: 100%; }
+  .dtx-course-v2-tab { flex: 1; padding: 0 8px; font-size: 12px; min-height: 40px; }
+}
 `

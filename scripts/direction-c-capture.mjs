@@ -63,19 +63,24 @@ await open(study, 400, 820); await click('Start focused study'); await sleep(400
 await evaluate(`document.querySelector('.dtx-study-nav-footer-steps')?.click()`); await sleep(400)
 report.push({ name: 'study-400-sheet', sheet: await evaluate(`!!document.querySelector('.dtx-study-sheet[role=dialog]')`), ...(await metrics()) }); await shot('study-400-sheet')
 
-// Course, home, knowledge, insights across widths.
-for (const [name, url] of [['course', '/preview/index.html?scenario=curriculum&surface=map'], ['home', '/preview/index.html?scenario=showcase&surface=map']]) {
-  for (const [w, h] of [[1440, 900], [400, 820]]) {
-    await open(url, w, h)
-    report.push({ name: `${name}-${w}`, overflowX: await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), title: await evaluate(`document.querySelector('h1,h2')?.textContent`) })
-    await shot(`${name}-${w}`)
+// Home, Course, Knowledge, Insights, Review across widths and themes.
+const MAP = '/preview/index.html?scenario=curriculum&surface=map'
+const pages = [
+  ['home', []],
+  ['course', ['Course']],
+  ['knowledge', ['Course', 'Knowledge & evidence']],
+  ['insights', ['Course', 'Insights']],
+  ['review', ['Review1 due']],
+]
+for (const [name, path] of pages) {
+  for (const [w, h, theme] of [[1440, 900, ''], [400, 820, ''], [1440, 900, '&theme=dark']]) {
+    await open(MAP + theme, w, h)
+    const clicked = []
+    for (const label of path) { clicked.push(await click(label)); await sleep(600) }
+    const suffix = `${w}${theme ? '-dark' : ''}`
+    report.push({ name: `${name}-${suffix}`, clicked, overflowX: await evaluate('document.documentElement.scrollWidth > innerWidth + 1'), heading: await evaluate(`[...document.querySelectorAll('h1,h2')].map((e) => e.textContent.trim()).slice(0, 3)`) })
+    await shot(`${name}-${suffix}`)
   }
-}
-for (const [label, name] of [['Knowledge & evidence', 'knowledge'], ['Insights', 'insights']]) {
-  await open('/preview/index.html?scenario=curriculum&surface=map', 1440, 900)
-  const ok = await click(label); await sleep(600)
-  report.push({ name: `${name}-1440`, clicked: ok, overflowX: await evaluate('document.documentElement.scrollWidth > innerWidth + 1') })
-  await shot(`${name}-1440`)
 }
 
 await writeFile(join(OUT, 'report.json'), JSON.stringify({ base: BASE, report, errors }, null, 2) + '\n')

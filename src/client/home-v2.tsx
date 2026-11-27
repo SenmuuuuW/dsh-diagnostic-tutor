@@ -224,7 +224,7 @@ export function HomePageV2({
         <section className="dtx-home-v2-section">
           <div className="dtx-home-v2-section-head">
             <h2>{text.homeCoursesTitle}</h2>
-            <span className="dtx-home-v2-section-count">{overview.library.length}</span>
+            <span className="dtx-home-v2-section-count">{overview.library.length > 0 ? overview.library.length : overview.course !== null ? 1 : 0}</span>
           </div>
           <div className="dtx-home-v2-courses">
             {overview.library.length > 0 ? (
